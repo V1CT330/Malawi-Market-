@@ -141,7 +141,7 @@ export function CheckoutScreen({ items, onBack, onComplete, onOrderCreated }: { 
     } catch(e:any){setError(e?.message||"Could not create your order.");}
     finally{submitLock.current=false;setBusy(false);}
   };
-  return <ScrollView style={s.root} contentContainerStyle={s.content}>
+  return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
     <Pressable onPress={onBack} style={s.back}><Text style={s.backText}>‹  Back to cart</Text></Pressable>
     <Text style={s.title}>{payment?"Complete your payment":"Checkout"}</Text>
     {payment ? <>
