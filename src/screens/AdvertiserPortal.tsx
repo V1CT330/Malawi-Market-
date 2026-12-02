@@ -68,7 +68,7 @@ export function AdvertiserPortal(){
  };
  if(loading)return <View style={s.center}><ActivityIndicator color="#ef7628"/><Text style={s.meta}>Loading advertiser account…</Text></View>;
  if(!userId)return <View style={s.wrap}><Text style={s.title}>Advertise on Malawi Market</Text><Text style={s.meta}>Sign in to create and manage campaigns. You do not need to be a marketplace seller.</Text></View>;
- return <ScrollView style={s.root} contentContainerStyle={s.wrap}>
+ return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.wrap}>
   <Text style={s.title}>Advertiser Centre</Text>
   <Text style={s.meta}>External businesses can advertise without opening a seller account. Campaigns activate automatically after a verified OneKhusa payment.</Text>
   {payment?<View style={s.payment}><Text style={s.paymentTitle}>OneKhusa payment request</Text><Text style={s.meta}>Pay this amount using the timed account number. Campaign activation waits for provider confirmation.</Text><Text style={s.label}>Timed account number</Text><Text selectable style={s.tan}>{payment.timed_account_number}</Text><Text style={s.label}>Amount</Text><Text style={s.amount}>{money(payment.amount_mwk)}</Text><Text style={s.meta}>Reference: {payment.reference}</Text><Text style={s.meta}>Expires: {new Date(payment.expires_at).toLocaleString()}</Text><Pressable style={s.secondary} onPress={()=>setPayment(null)}><Text style={s.secondaryText}>Close payment details</Text></Pressable></View>:null}
