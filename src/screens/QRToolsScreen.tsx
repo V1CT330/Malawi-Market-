@@ -61,7 +61,7 @@ export function QRToolsScreen({ products, initialProduct, onProductChange, onSca
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
       <Pressable onPress={onBack} style={styles.back}><Text style={styles.backText}>‹  Back to marketplace</Text></Pressable>
       <Text style={styles.title}>QR codes</Text>
       <Text style={styles.subtitle}>Create a scannable product code or scan a Malawi Market product code.</Text>
