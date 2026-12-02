@@ -40,7 +40,7 @@ const productImage = (p: Product) =>
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
-  const promoScrollRef = useRef<ScrollView>(null);
+  const promoScrollRef = useRef<ScrollView showsVerticalScrollIndicator={false}>(null);
   const [promoIndex, setPromoIndex] = useState(0);
   const isCompact = windowWidth < 360;
   const isTablet = windowWidth >= 600;
@@ -348,9 +348,9 @@ export default function App() {
     <StatusBar translucent backgroundColor="transparent" barStyle={darkMode?"light-content":"dark-content"} />
     <View style={{width:"100%",maxWidth:contentMaxWidth,alignSelf:"center",flex:1,overflow:"hidden",backgroundColor:palette.background}}>
     {checkout ? <CheckoutScreen items={cartProducts.map(({product,quantity})=>({id:product.id,title:product.title,price_mwk:product.price_mwk,quantity,demo:product.demo}))} onBack={()=>setCheckout(false)} onComplete={()=>{updateCart([]);setCheckout(false);setTab("Home");}} onOrderCreated={()=>{updateCart([]);}} />
-    : selected ? <ScrollView contentContainerStyle={{paddingBottom:120,paddingHorizontal:isTablet?18:0}}>
+    : selected ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:120,paddingHorizontal:isTablet?18:0}}>
       <Pressable onPress={() => setSelected(null)} style={s.back}><Text style={s.backText}>‹  {marketText(language,"Back to shopping")}</Text></Pressable>
-      {selectedImages.length ? <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView> :
+      {selectedImages.length ? <ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView> :
         <View style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))},s.imagePlaceholder]}><Text style={s.placeholderText}>No product image</Text></View>}
       <View style={{padding:18}}>
         <Text style={[s.detailTitle,{color:palette.text}]}>{selected.title}</Text>
@@ -375,7 +375,7 @@ export default function App() {
         }}><Text style={s.reportText}>Report this listing</Text></Pressable>
       </View>
     </ScrollView>
-    : tab === "Home" || tab === "Search" ? <ScrollView contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
+    : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
       {tab === "Search" ? <View style={[s.searchPageHeader,{backgroundColor:palette.surface,borderColor:palette.border}]}>
         <Text style={[s.searchPageTitle,{color:palette.text}]}>Find products</Text>
@@ -418,7 +418,7 @@ export default function App() {
           </View>
         </View>
         <View style={s.promoCarousel}>
-          <ScrollView ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
+          <ScrollView showsVerticalScrollIndicator={false} ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={event=>setPromoIndex(Math.round(event.nativeEvent.contentOffset.x/promoPageWidth))}>
             {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:slide.color}]} onPress={()=>{setQuery(slide.product.title);setTab("Search");}}>
               <View style={s.promoCopy}>
@@ -436,7 +436,7 @@ export default function App() {
       </> : null}
       {tab === "Home" ? <>
         <View style={s.sectionHead}><Text style={[s.sectionTitle,{color:palette.text}]}>Shop by category</Text><Pressable onPress={()=>setTab("Search")}><Text style={s.viewAll}>See all  ›</Text></Pressable></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRow}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRow}>
           {[{id:"all",name:"All products",slug:"all",icon:"all-products"},...categories].map(c =>
             <Pressable key={c.id} onPress={() => {setCategory(c.slug);setTab("Search");}} style={[s.categoryTile,{backgroundColor:palette.surface,borderColor:palette.border},category===c.slug&&{borderColor:palette.accent,backgroundColor:palette.accent}]}>
               <View style={[s.categoryIcon,{backgroundColor:darkMode?"#39271d":"#fff0e5"},category===c.slug&&{backgroundColor:"rgba(255,255,255,0.2)"}]}><MarketIcon name={c.slug} size={22} color={category===c.slug?"#ffffff":palette.energy} /></View>
@@ -456,7 +456,7 @@ export default function App() {
         : filtered.length ? <FlatList data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}} />
         : emptyCatalogue}
     </ScrollView>
-    : tab === "Cart" ? <ScrollView contentContainerStyle={s.page}>
+    : tab === "Cart" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Your cart")}</Text>
       {cartProducts.length === 0 ? <Text style={s.empty}>Your cart is empty. Explore products and add something you like.</Text> :
         <>{cartProducts.map(({product:p,quantity},index) => <View key={p.id} style={s.cartRow}>
@@ -476,7 +476,7 @@ export default function App() {
         </>}
     </ScrollView>
     : tab === "QR" ? <QRToolsScreen products={products.filter(item => !item.demo)} initialProduct={qrProduct && !qrProduct.demo ? qrProduct : null} onProductChange={product => setQrProduct(product ? products.find(item => item.id === product.id) ?? null : null)} onScan={handleQrScan} onBack={() => { setTab("Home"); setQrProduct(null); }} />
-    : tab === "Wishlist" ? <ScrollView contentContainerStyle={s.page}>
+    : tab === "Wishlist" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Wishlist")}</Text>
       {savedProducts.length ? <FlatList data={savedProducts} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> :
         <Text style={s.empty}>Products you save will appear here.</Text>}
