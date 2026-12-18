@@ -4,6 +4,7 @@ import { Image } from "react-native";
 import { fetchLiveFootballFixtures, fetchLiveFootballStandings, fetchWeather, fetchExchangeRates, requestDeviceCoordinates, searchMapboxPlaces, searchNearbyShops, mapboxStaticImageUrl, liveServiceAvailability, Coordinates, NearbyShop, ExchangeRate } from "../lib/live-services";
 import {marketText,MarketLanguage} from "../lib/i18n";
 import {MarketIcon} from "../components/MarketIcon";
+import {AppButton} from "../components/AppButton";
 import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Linking, Alert, BackHandler } from "react-native";
 
 type Section = "hub" | "news" | "jobs" | "stocks" | "exchange" | "weather" | "map" | "businesses";
@@ -251,7 +252,7 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
     {section!=="hub" && <Pressable onPress={()=>go(section==="stocks"||section==="exchange"?"news":"hub")} style={s.back}><Text style={[s.backText,{color:topic.accent}]}>‹  {section==="stocks"||section==="exchange"?"News":marketText(language,"Explore")}</Text></Pressable>}
     <Text style={[s.title,{color:topic.accent}]}>{heading}</Text>
     {loadingData?<View style={[s.statusPanel,{backgroundColor:surface,borderColor:line}]}><Text style={s.statusTitle}>Loading verified information…</Text><Text style={s.statusBody}>Fetching the latest available content.</Text></View>:null}
-    {friendlyLoadError&&!errorDismissed?<View style={[s.errorBanner,{backgroundColor:darkMode?"#3A2921":"#FFF3E8",borderColor:darkMode?"#68442E":"#F6D7C0"}]}><Text style={[s.errorBannerText,{color:darkMode?"#FFD7BC":"#8A4315"}]}>{friendlyLoadError}</Text><Pressable onPress={()=>{setErrorDismissed(false);setReloadKey(v=>v+1);}} style={s.errorRetry}><Text style={s.errorRetryText}>Retry</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Dismiss update message" onPress={()=>setErrorDismissed(true)} style={s.errorDismiss}><Text style={s.errorDismissText}>×</Text></Pressable></View>:null}
+    {friendlyLoadError&&!errorDismissed?<View style={[s.errorBanner,{backgroundColor:darkMode?"#3A2921":"#FFF3E8",borderColor:darkMode?"#68442E":"#F6D7C0"}]}><Text style={[s.errorBannerText,{color:darkMode?"#FFD7BC":"#8A4315"}]}>{friendlyLoadError}</Text><AppButton label="Retry" variant="secondary" compact onPress={()=>{setErrorDismissed(false);setReloadKey(v=>v+1);}} /><Pressable accessibilityRole="button" accessibilityLabel="Dismiss update message" onPress={()=>setErrorDismissed(true)} style={s.errorDismiss}><Text style={s.errorDismissText}>×</Text></Pressable></View>:null}
     {section==="hub" ? <>
       {feedAds.map(sponsoredCard)}
       <Text style={[s.subheading,{color:ink}]}>GENERAL</Text>
