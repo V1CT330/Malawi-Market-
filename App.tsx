@@ -280,19 +280,20 @@ export default function App() {
 
   const addToCart = (id: string) => {
     const product = products.find(p => p.id === id);
-    if (!product) return;
+    if (!product) return false;
     if (product.demo) {
       Alert.alert("Demo listing", "This sample product is for preview only. Real checkout is available when a verified seller publishes a live listing.");
-      return;
+      return false;
     }
     const currentCart = cartRef.current;
     const inCart = currentCart.filter(x => x === id).length;
     if (Number(product.stock_quantity) <= inCart) {
       Alert.alert("Stock limit reached", "There are no more units of this product available to add.");
-      return;
+      return false;
     }
     const nextCart = [...currentCart, id];
     updateCart(nextCart);
+    return true;
   };
   const toggleSaved = (id: string) =>
     setSaved(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id]);
@@ -340,7 +341,7 @@ export default function App() {
         {item.compare_at_price_mwk ? <Text style={s.oldPrice}>{money(item.compare_at_price_mwk)}</Text> : null}
         <Text numberOfLines={1} style={[s.seller,{color:palette.muted}]}>{item.seller?.name ?? "Malawi Market seller"}{item.seller?.is_verified ? "  ✓ Verified" : ""}</Text>
         {(item.location || item.seller?.location) ? <Text numberOfLines={1} style={s.productLocation}>{item.location || item.seller?.location}</Text> : null}
-        <Pressable disabled={item.stock_quantity<=0} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();addToCart(item.id);}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?"Add to cart":"Out of stock")}</Text></Pressable>
+        <Pressable disabled={item.stock_quantity<=0} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable>
       </View>
     </Pressable>;
   };
@@ -364,7 +365,7 @@ export default function App() {
   const emptyCatalogue = <View style={s.emptyBox}>
     <View style={s.emptyIconBadge}><MarketIcon name="package" size={30} color="#F97316" /></View>
     <Text style={s.emptyTitle}>No products listed yet</Text>
-    <Text style={s.empty}>{loadError ? "We couldn’t load the catalogue just now. Check your connection and try again." : "Check back soon for new items from sellers across Malawi, or list your own product."}</Text>
+    <Text style={s.empty}>{loadError ? "We couldn’t load the catalogue just now. Check your connection and try again." : "Be the first to list an item or check back soon for new arrivals across Malawi."}</Text>
     <Pressable style={[s.primaryButton,{backgroundColor:"#F97316",width:"100%"}]} onPress={() => {setAccountInitialScreen("seller");setTab("Account");}}><Text style={s.primaryText}>List a Product</Text></Pressable>
     <Pressable style={[s.outlineButton,{borderColor:"#F97316",width:"100%",alignItems:"center"}]} onPress={() => void loadCatalogue(true)}><Text style={[s.outlineText,{color:"#F97316"}]}>Refresh catalogue</Text></Pressable>
   </View>;
