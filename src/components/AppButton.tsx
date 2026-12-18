@@ -22,9 +22,9 @@ type AppButtonProps = {
   accessibilityLabel?: string;
 };
 
-const gradients: Record<string, [string, string]> = {
-  primary: ["#FF7A00", "#EA580C"],
-  hero: ["#1F2937", "#111827"],
+const gradients: Record<string, [string, string, string]> = {
+  primary: ["#FF7A00", "#F97316", "#EA580C"],
+  hero: ["#1F2937", "#111827", "#111827"],
 };
 
 export function AppButton({
@@ -37,7 +37,7 @@ export function AppButton({
   const [measuredWidth, setMeasuredWidth] = useState<number | undefined>();
   useEffect(() => { setMeasuredWidth(undefined); }, [label, variant]);
   const inactive = disabled || loading;
-  const gradient = disabled ? ["#9CA3AF", "#9CA3AF"] : gradients[variant];
+  const gradient = disabled ? ["#9CA3AF", "#9CA3AF", "#9CA3AF"] : gradients[variant];
   const pressIn = () => Animated.parallel([
     Animated.spring(scale, { toValue: 0.96, speed: 30, bounciness: 4, useNativeDriver: true }),
     Animated.timing(opacity, { toValue: 0.9, duration: 100, useNativeDriver: true }),
@@ -71,9 +71,10 @@ export function AppButton({
         {gradient ? (
           <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
             <Defs>
-              <LinearGradient id="marketButtonGradient" x1="0" y1="0" x2="1" y2="1">
+              <LinearGradient id="marketButtonGradient" x1="0" y1="1" x2="1" y2="0">
                 <Stop offset="0" stopColor={gradient[0]} />
-                <Stop offset="1" stopColor={gradient[1]} />
+                <Stop offset="0.55" stopColor={gradient[1]} />
+                <Stop offset="1" stopColor={gradient[2]} />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="100" height="100" rx="14" fill="url(#marketButtonGradient)" />
