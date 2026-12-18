@@ -1,4 +1,4 @@
-import React, { ReactNode, useRef } from "react";
+import React, { ReactNode, useRef, useState } from "react";
 import {
   ActivityIndicator, Animated, Pressable, StyleProp, StyleSheet, Text,
   TextStyle, View, ViewStyle
@@ -33,8 +33,9 @@ export function AppButton({
   accessibilityLabel,
 }: AppButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const [measuredWidth, setMeasuredWidth] = useState<number | undefined>();
   const inactive = disabled || loading;
-  const gradient = gradients[variant];
+  const gradient = disabled ? ["#9CA3AF", "#9CA3AF"] : gradients[variant];
   const pressIn = () => Animated.spring(scale, {
     toValue: 0.96, speed: 30, bounciness: 4, useNativeDriver: true,
   }).start();
@@ -59,8 +60,10 @@ export function AppButton({
         compact && styles.compact,
         fullWidth && styles.fullWidth,
         gradient && styles.gradientBase,
+        disabled && styles.disabledVisual,
+        measuredWidth !== undefined && !fullWidth && { width: measuredWidth },
         { transform: [{ scale }] },
-      ]}>
+      ]} onLayout={event => { if (measuredWidth === undefined && !fullWidth) setMeasuredWidth(event.nativeEvent.layout.width); }}>
         {gradient ? (
           <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
             <Defs>
@@ -136,6 +139,7 @@ const styles = StyleSheet.create({
   chipActiveLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   dangerLabel: { color: "#DC2626", fontSize: 14 },
   disabled: { opacity: 0.45 },
+  disabledVisual: { shadowOpacity: 0, shadowRadius: 0, elevation: 0 },
   iconPressable: { minWidth: 44, minHeight: 44 },
   iconButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#FFF7ED", alignItems: "center", justifyContent: "center" },
 });
