@@ -450,7 +450,7 @@ export default function App() {
           <ScrollView showsVerticalScrollIndicator={false} ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={event=>setPromoIndex(Math.round(event.nativeEvent.contentOffset.x/promoPageWidth))}>
             {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:"transparent"}]} onPress={()=>{}}>
-              <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Defs><LinearGradient id="marketPromoGradient" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FF7A00"/><Stop offset="0.55" stopColor="#F97316"/><Stop offset="1" stopColor="#EA580C"/></LinearGradient></Defs><Rect width="100" height="100" fill="url(#marketPromoGradient)"/></Svg>
+              <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Defs><LinearGradient id="marketPromoGradient" x1="0" y1="1" x2="1" y2="0"><Stop offset="0" stopColor="#FF7A00"/><Stop offset="0.55" stopColor="#F97316"/><Stop offset="1" stopColor="#EA580C"/></LinearGradient></Defs><Rect width="100" height="100" fill="url(#marketPromoGradient)"/></Svg>
               <View style={s.promoCopy}>
                 <Text style={s.promoKicker}>{slide.kicker}</Text>
                 <Text style={s.promoTitle}>{slide.title}</Text>
