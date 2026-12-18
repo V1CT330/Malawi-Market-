@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  SafeAreaView, ScrollView, View, Text, TextInput, Image, Pressable, Linking, Alert, BackHandler,
+  SafeAreaView, ScrollView, View, Text, TextInput, Image, Pressable, Linking, Alert, BackHandler, Modal,
   StatusBar, StyleSheet, FlatList, ActivityIndicator, RefreshControl, Platform, useWindowDimensions
 } from "react-native";
 import { supabase } from "./src/lib/supabase";
@@ -60,6 +60,9 @@ export default function App() {
   const [sortBy, setSortBy] = useState("relevance");
   const [conditionFilter, setConditionFilter] = useState("all");
   const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [priceMin, setPriceMin] = useState("");
+  const [priceMax, setPriceMax] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
   const [accountInitialScreen, setAccountInitialScreen] = useState<"menu"|"seller">("menu");
   const [cart, setCart] = useState<string[]>([]);
   const cartRef = useRef<string[]>([]);
@@ -251,13 +254,18 @@ export default function App() {
         (p.category?.name ?? "").toLowerCase().includes(searchText) ||
         (p.location ?? "").toLowerCase().includes(searchText);
       const matchesCondition = conditionFilter === "all" || p.condition.toLowerCase() === conditionFilter;
-      return matchesCategory && matchesQuery && matchesCondition;
+      const min = priceMin.trim() ? Number(priceMin) : null;
+      const max = priceMax.trim() ? Number(priceMax) : null;
+      const matchesPrice = (min === null || (Number.isFinite(min) && p.price_mwk >= min)) && (max === null || (Number.isFinite(max) && p.price_mwk <= max));
+      const location = (p.location || p.seller?.location || "").toLowerCase();
+      const matchesLocation = !locationFilter.trim() || location.includes(locationFilter.trim().toLowerCase());
+      return matchesCategory && matchesQuery && matchesCondition && matchesPrice && matchesLocation;
     });
     if (sortBy === "price-low") return rows.sort((a,b) => a.price_mwk-b.price_mwk);
     if (sortBy === "price-high") return rows.sort((a,b) => b.price_mwk-a.price_mwk);
     if (sortBy === "name") return rows.sort((a,b) => a.title.localeCompare(b.title));
     return rows.sort((a,b) => Number(b.is_featured)-Number(a.is_featured));
-  }, [products, category, query, conditionFilter, sortBy]);
+  }, [products, category, query, conditionFilter, sortBy, priceMin, priceMax, locationFilter]);
 
   const addToCart = (id: string) => {
     const product = products.find(p => p.id === id);
@@ -453,13 +461,42 @@ export default function App() {
   
       </> : null}
       <View style={s.sectionHead}><Text style={s.sectionTitle}>{marketText(language,tab === "Search" ? "Find products" : query ? "Search results" : "Recommended for you")}</Text><Text style={s.viewAll}>{filtered.length} items</Text></View>
-      {tab === "Search" ? <View style={[s.filterPanel,{backgroundColor:palette.surface,borderColor:palette.border}]}>
-        <Pressable accessibilityRole="button" onPress={()=>setFiltersExpanded(value=>!value)} style={s.filterTrigger}><MarketIcon name="sliders" size={17} color={palette.accent}/><Text style={[s.filterTriggerText,{color:palette.text}]}>Filter & Sort</Text><Text style={[s.filterTriggerMeta,{color:palette.muted}]}>{sortBy==="relevance"?"Featured":sortBy==="price-low"?"Price ↑":sortBy==="price-high"?"Price ↓":"Name"} · {conditionFilter==="all"?"Any condition":conditionFilter}</Text><Text style={{color:palette.accent,fontWeight:"900"}}>{filtersExpanded?"−":"+"}</Text></Pressable>
-        {filtersExpanded?<><Text style={[s.filterHeading,{color:palette.text}]}>Sort by</Text>
-        <View style={s.filterRow}>{[["relevance","Featured"],["price-low","Price ↑"],["price-high","Price ↓"],["name","Name"]].map(([v,label])=><Pressable key={v} onPress={()=>setSortBy(v)} style={[s.filterPill,sortBy===v&&s.filterActive]}><Text style={[s.filterText,sortBy===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View>
-        <Text style={[s.filterHeading,{color:palette.text}]}>Condition</Text>
-        <View style={s.filterRow}>{[["all","Any"],["new","New"],["used","Used"],["refurbished","Refurbished"]].map(([v,label])=><Pressable key={v} onPress={()=>setConditionFilter(v)} style={[s.filterPill,conditionFilter===v&&s.filterActive]}><Text style={[s.filterText,conditionFilter===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View></>:null}
-      </View> : null}
+      {tab === "Search" ? <>
+        <View style={[s.filterPanel,{backgroundColor:palette.surface,borderColor:palette.border}]}>
+          <Pressable accessibilityRole="button" onPress={()=>setFiltersExpanded(true)} style={s.filterTrigger}>
+            <MarketIcon name="sliders" size={18} color={palette.accent}/>
+            <Text style={[s.filterTriggerText,{color:palette.text}]}>Filters & sort</Text>
+            <Text style={[s.filterTriggerMeta,{color:palette.muted}]}>{filtered.length} results</Text>
+            <Text style={{color:palette.accent,fontWeight:"900"}}>⌄</Text>
+          </Pressable>
+        </View>
+        <Modal visible={filtersExpanded} transparent animationType="slide" onRequestClose={()=>setFiltersExpanded(false)}>
+          <View style={s.filterModalOverlay}>
+            <Pressable style={s.filterBackdrop} onPress={()=>setFiltersExpanded(false)}/>
+            <View style={[s.filterSheet,{backgroundColor:palette.surface}]}>
+              <View style={s.filterSheetHeader}>
+                <Text style={[s.filterSheetTitle,{color:palette.text}]}>Filter products</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Close filters" onPress={()=>setFiltersExpanded(false)} style={s.filterClose}><Text style={{fontSize:23,color:palette.muted}}>×</Text></Pressable>
+              </View>
+              <Text style={[s.filterHeading,{color:palette.text}]}>Sort by</Text>
+              <View style={s.filterRow}>{[["relevance","Featured"],["price-low","Price: low to high"],["price-high","Price: high to low"],["name","Name"]].map(([v,label])=><Pressable key={v} onPress={()=>setSortBy(v)} style={[s.filterPill,sortBy===v&&s.filterActive]}><Text style={[s.filterText,sortBy===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View>
+              <Text style={[s.filterHeading,{color:palette.text}]}>Condition</Text>
+              <View style={s.filterRow}>{[["all","Any"],["new","New"],["used","Used"],["refurbished","Refurbished"]].map(([v,label])=><Pressable key={v} onPress={()=>setConditionFilter(v)} style={[s.filterPill,conditionFilter===v&&s.filterActive]}><Text style={[s.filterText,conditionFilter===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View>
+              <Text style={[s.filterHeading,{color:palette.text}]}>Price range (MK)</Text>
+              <View style={s.filterInputRow}>
+                <TextInput value={priceMin} onChangeText={setPriceMin} keyboardType="number-pad" placeholder="Minimum" placeholderTextColor={palette.muted} style={[s.filterInput,{color:palette.text,borderColor:palette.border}]}/>
+                <TextInput value={priceMax} onChangeText={setPriceMax} keyboardType="number-pad" placeholder="Maximum" placeholderTextColor={palette.muted} style={[s.filterInput,{color:palette.text,borderColor:palette.border}]}/>
+              </View>
+              <Text style={[s.filterHeading,{color:palette.text}]}>Location</Text>
+              <TextInput value={locationFilter} onChangeText={setLocationFilter} placeholder="Town or city" placeholderTextColor={palette.muted} style={[s.filterInput,{color:palette.text,borderColor:palette.border,width:"100%"}]}/>
+              <View style={s.filterSheetActions}>
+                <Pressable onPress={()=>{setSortBy("relevance");setConditionFilter("all");setPriceMin("");setPriceMax("");setLocationFilter("");}} style={s.filterReset}><Text style={s.filterResetText}>Reset</Text></Pressable>
+                <Pressable onPress={()=>setFiltersExpanded(false)} style={s.filterApply}><Text style={s.filterApplyText}>Show {filtered.length} results</Text></Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </> : null}
       {loading ? <MarketSkeleton variant={tab === "Home" ? "home" : "grid"} />
         : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}} />
         : emptyCatalogue}
@@ -509,7 +546,7 @@ const s = StyleSheet.create({
  cardInfo:{paddingHorizontal:10,paddingTop:8,paddingBottom:10},productName:{fontSize:14,fontWeight:"700",color:"#202b3c",lineHeight:19,minHeight:38},price:{fontSize:16,fontWeight:"800",color:"#111827",marginTop:7,letterSpacing:-.25},oldPrice:{fontSize:12,color:"#5b6470",textDecorationLine:"line-through"},seller:{fontSize:12,color:"#4b5563",marginTop:7},addButton:{backgroundColor:"#F97316",borderRadius:10,alignItems:"center",justifyContent:"center",paddingHorizontal:10,paddingVertical:8,marginTop:9,minHeight:42},addText:{color:"#fff",fontWeight:"800",fontSize:13,letterSpacing:0},
  bottomNav:{position:"absolute",bottom:8,left:10,right:10,height:66,borderTopWidth:1,borderTopColor:"#ECEEF1",backgroundColor:"#FFFFFF",flexDirection:"row",justifyContent:"space-around",alignItems:"center",paddingHorizontal:5,paddingBottom:2,borderRadius:22,elevation:10,shadowColor:"#172033",shadowOpacity:0.09,shadowRadius:16,shadowOffset:{width:0,height:5}},navItem:{alignItems:"center",justifyContent:"center",flex:1,minHeight:58,paddingHorizontal:2},navIndicator:{width:24,height:3,borderRadius:3,backgroundColor:"transparent",marginBottom:5},navIndicatorActive:{backgroundColor:"#F97316"},navIcon:{fontSize:24},navLabel:{fontSize:11,fontWeight:"700",marginTop:4},
  demoNotice:{marginHorizontal:14,marginTop:8,padding:10,borderRadius:8,backgroundColor:"#fff4e9"},demoNoticeText:{fontSize:10,color:"#8b4c18",fontWeight:"700",lineHeight:15},demoDetail:{fontSize:11,color:"#9a5b20",fontWeight:"800",marginTop:10},trust:{margin:15,padding:18,backgroundColor:"#fff",borderWidth:1,borderColor:"#d9dde3",borderRadius:12},trustTitle:{fontWeight:"900",fontSize:16,color:"#252a31"},trustText:{fontSize:13,color:"#4b5563",marginTop:5,lineHeight:19},
- filterPanel:{marginHorizontal:14,marginTop:4,padding:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E9EDF2",borderRadius:16},filterHeading:{fontSize:13,fontWeight:"900",color:"#414b59",marginTop:5,marginBottom:6},filterRow:{flexDirection:"row",flexWrap:"wrap",gap:7,marginBottom:10},filterPill:{borderWidth:1,borderColor:"#cbd1d9",borderRadius:10,paddingHorizontal:11,paddingVertical:7,minHeight:34,justifyContent:"center",backgroundColor:"#fff"},filterActive:{backgroundColor:"#f36f21",borderColor:"#f36f21"},filterText:{fontSize:12,color:"#414b59",fontWeight:"700"},page:{padding:18,paddingBottom:140},pageTitle:{fontSize:25,fontWeight:"800",color:"#202124",marginBottom:18,letterSpacing:-.5},empty:{color:"#4b5563",fontSize:15,lineHeight:23,paddingVertical:25,textAlign:"center"},emptyBox:{marginHorizontal:16,marginTop:22,padding:22,backgroundColor:"#fff",borderRadius:13,alignItems:"center"},emptyTitle:{fontSize:18,fontWeight:"900",color:"#252a31",textAlign:"center"},emptyIconBadge:{width:64,height:64,borderRadius:32,backgroundColor:"#FFF1E6",alignItems:"center",justifyContent:"center",marginBottom:14},wishlistEmpty:{flex:1,alignItems:"center",justifyContent:"center",paddingHorizontal:24,paddingTop:54,paddingBottom:40},wishlistHeart:{width:76,height:76,borderRadius:38,backgroundColor:"#FFF1E6",alignItems:"center",justifyContent:"center",marginBottom:18},wishlistTitle:{fontSize:20,fontWeight:"900",color:"#252a31",textAlign:"center"},wishlistSubtitle:{fontSize:14,lineHeight:21,color:"#687386",textAlign:"center",marginTop:8,marginBottom:18,maxWidth:270},filterTrigger:{minHeight:42,flexDirection:"row",alignItems:"center",gap:9},filterTriggerText:{fontSize:13,fontWeight:"800"},filterTriggerMeta:{fontSize:11,flex:1},outlineButton:{marginTop:12,borderWidth:1.5,borderColor:"#155EEF",paddingHorizontal:18,paddingVertical:13,borderRadius:11,minHeight:48,justifyContent:"center"},outlineText:{fontSize:14,color:"#155EEF",fontWeight:"800"},loading:{padding:35,alignItems:"center",gap:10},loadingText:{fontSize:13,color:"#777"},
+ filterPanel:{marginHorizontal:14,marginTop:4,padding:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E9EDF2",borderRadius:16},filterHeading:{fontSize:13,fontWeight:"900",color:"#414b59",marginTop:5,marginBottom:6},filterRow:{flexDirection:"row",flexWrap:"wrap",gap:7,marginBottom:10},filterPill:{borderWidth:1,borderColor:"#E5E7EB",borderRadius:22,paddingHorizontal:13,paddingVertical:9,minHeight:44,justifyContent:"center",backgroundColor:"#fff"},filterActive:{backgroundColor:"#f36f21",borderColor:"#f36f21"},filterText:{fontSize:12,color:"#414b59",fontWeight:"700"},page:{padding:18,paddingBottom:140},pageTitle:{fontSize:25,fontWeight:"800",color:"#202124",marginBottom:18,letterSpacing:-.5},empty:{color:"#4b5563",fontSize:15,lineHeight:23,paddingVertical:25,textAlign:"center"},emptyBox:{marginHorizontal:16,marginTop:22,padding:22,backgroundColor:"#fff",borderRadius:13,alignItems:"center"},emptyTitle:{fontSize:18,fontWeight:"900",color:"#252a31",textAlign:"center"},emptyIconBadge:{width:64,height:64,borderRadius:32,backgroundColor:"#FFF1E6",alignItems:"center",justifyContent:"center",marginBottom:14},wishlistEmpty:{flex:1,alignItems:"center",justifyContent:"center",paddingHorizontal:24,paddingTop:54,paddingBottom:40},wishlistHeart:{width:76,height:76,borderRadius:38,backgroundColor:"#FFF1E6",alignItems:"center",justifyContent:"center",marginBottom:18},wishlistTitle:{fontSize:20,fontWeight:"900",color:"#252a31",textAlign:"center"},wishlistSubtitle:{fontSize:14,lineHeight:21,color:"#687386",textAlign:"center",marginTop:8,marginBottom:18,maxWidth:270},filterTrigger:{minHeight:42,flexDirection:"row",alignItems:"center",gap:9},filterTriggerText:{fontSize:13,fontWeight:"800"},filterTriggerMeta:{fontSize:11,flex:1},filterModalOverlay:{flex:1,justifyContent:"flex-end",backgroundColor:"rgba(17,24,39,0.38)"},filterBackdrop:{...StyleSheet.absoluteFillObject},filterSheet:{paddingHorizontal:18,paddingTop:18,paddingBottom:28,borderTopLeftRadius:24,borderTopRightRadius:24,maxHeight:"82%"},filterSheetHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:10},filterSheetTitle:{fontSize:20,fontWeight:"800"},filterClose:{width:44,height:44,alignItems:"center",justifyContent:"center"},filterInputRow:{flexDirection:"row",gap:10},filterInput:{flex:1,height:48,borderWidth:1,borderRadius:12,paddingHorizontal:13,backgroundColor:"transparent"},filterSheetActions:{flexDirection:"row",alignItems:"center",gap:12,marginTop:20},filterReset:{minHeight:48,minWidth:88,borderRadius:12,borderWidth:1,borderColor:"#E5E7EB",alignItems:"center",justifyContent:"center"},filterResetText:{fontWeight:"800",color:"#4B5563"},filterApply:{flex:1,minHeight:48,borderRadius:12,backgroundColor:"#F97316",alignItems:"center",justifyContent:"center"},filterApplyText:{color:"#FFFFFF",fontWeight:"800"},outlineButton:{marginTop:12,borderWidth:1.5,borderColor:"#155EEF",paddingHorizontal:18,paddingVertical:13,borderRadius:11,minHeight:48,justifyContent:"center"},outlineText:{fontSize:14,color:"#155EEF",fontWeight:"800"},loading:{padding:35,alignItems:"center",gap:10},loadingText:{fontSize:13,color:"#777"},
  cartRow:{flexDirection:"row",alignItems:"center",gap:10,borderBottomWidth:1,borderColor:"#eee",paddingVertical:12},cartImage:{width:72,height:72,borderRadius:9,backgroundColor:"#f3f4f6"},qtyButton:{width:32,height:32,borderRadius:8,backgroundColor:"#fff1e5",alignItems:"center",justifyContent:"center"},qtyText:{fontSize:14,fontWeight:"900",color:"#252a31"},total:{fontSize:18,fontWeight:"900",color:"#252a31",marginTop:20,textAlign:"right"},
  back:{padding:16},backText:{color:"#ef7b25",fontWeight:"900"},detailImage:{width:"100%",height:320,backgroundColor:"#f3f4f6",borderRadius:20,overflow:"hidden"},detailTitle:{fontSize:25,fontWeight:"900",color:"#252a31",letterSpacing:-.55,lineHeight:32},priceLarge:{fontSize:27,fontWeight:"900",color:"#ef7b25",marginTop:12},detailMeta:{fontSize:12,color:"#4b5563",marginTop:9},detailDescription:{fontSize:14,color:"#4b5563",lineHeight:22,marginTop:18},primaryButton:{backgroundColor:"#F97316",paddingHorizontal:18,paddingVertical:14,borderRadius:14,alignItems:"center",marginTop:20,minHeight:50,justifyContent:"center",elevation:1},primaryText:{color:"#fff",fontWeight:"800",fontSize:15},reportButton:{alignItems:"center",padding:14,marginTop:8},reportText:{color:"#a33",fontWeight:"800",fontSize:12},
  adCard:{marginHorizontal:16,marginTop:12,backgroundColor:"#fff",borderWidth:1,borderColor:"#eadfd6",borderRadius:14,overflow:"hidden",flexDirection:"row",minHeight:112},adImage:{width:104,minHeight:112,backgroundColor:"#f2f2f2"},adCopy:{flex:1,padding:11,justifyContent:"center"},adLabel:{fontSize:12,color:"#A45A24",fontWeight:"900",letterSpacing:.6},adTitle:{fontSize:15,color:"#252a31",fontWeight:"900",marginTop:5},adBody:{fontSize:13,color:"#5b6470",marginTop:5,lineHeight:18},adLink:{fontSize:13,color:"#155EEF",fontWeight:"900",marginTop:7},
