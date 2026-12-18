@@ -1,4 +1,4 @@
-import React, { ReactNode, useRef, useState } from "react";
+import React, { ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator, Animated, Pressable, StyleProp, StyleSheet, Text,
   TextStyle, View, ViewStyle
@@ -33,15 +33,19 @@ export function AppButton({
   accessibilityLabel,
 }: AppButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
   const [measuredWidth, setMeasuredWidth] = useState<number | undefined>();
+  useEffect(() => { setMeasuredWidth(undefined); }, [label, variant]);
   const inactive = disabled || loading;
   const gradient = disabled ? ["#9CA3AF", "#9CA3AF"] : gradients[variant];
-  const pressIn = () => Animated.spring(scale, {
-    toValue: 0.96, speed: 30, bounciness: 4, useNativeDriver: true,
-  }).start();
-  const pressOut = () => Animated.spring(scale, {
-    toValue: 1, speed: 24, bounciness: 5, useNativeDriver: true,
-  }).start();
+  const pressIn = () => Animated.parallel([
+    Animated.spring(scale, { toValue: 0.96, speed: 30, bounciness: 4, useNativeDriver: true }),
+    Animated.timing(opacity, { toValue: 0.9, duration: 100, useNativeDriver: true }),
+  ]).start();
+  const pressOut = () => Animated.parallel([
+    Animated.spring(scale, { toValue: 1, speed: 24, bounciness: 5, useNativeDriver: true }),
+    Animated.timing(opacity, { toValue: 1, duration: 100, useNativeDriver: true }),
+  ]).start();
 
   return (
     <Pressable
@@ -62,7 +66,7 @@ export function AppButton({
         gradient && styles.gradientBase,
         disabled && styles.disabledVisual,
         measuredWidth !== undefined && !fullWidth && { width: measuredWidth },
-        { transform: [{ scale }] },
+        { transform: [{ scale }], opacity },
       ]} onLayout={event => { if (measuredWidth === undefined && !fullWidth) setMeasuredWidth(event.nativeEvent.layout.width); }}>
         {gradient ? (
           <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
@@ -99,6 +103,7 @@ type IconButtonProps = {
 
 export function IconButton({ children, onPress, accessibilityLabel, style, disabled = false }: IconButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
   return (
     <Pressable
       accessibilityRole="button"
@@ -107,11 +112,11 @@ export function IconButton({ children, onPress, accessibilityLabel, style, disab
       disabled={disabled}
       hitSlop={6}
       onPress={onPress}
-      onPressIn={() => Animated.spring(scale, { toValue: 0.96, speed: 30, useNativeDriver: true }).start()}
-      onPressOut={() => Animated.spring(scale, { toValue: 1, speed: 24, useNativeDriver: true }).start()}
+      onPressIn={() => Animated.parallel([Animated.spring(scale, { toValue: 0.96, speed: 30, useNativeDriver: true }), Animated.timing(opacity, { toValue: 0.9, duration: 100, useNativeDriver: true })]).start()}
+      onPressOut={() => Animated.parallel([Animated.spring(scale, { toValue: 1, speed: 24, useNativeDriver: true }), Animated.timing(opacity, { toValue: 1, duration: 100, useNativeDriver: true })]).start()}
       style={[styles.iconPressable, style, disabled && styles.disabled]}
     >
-      <Animated.View style={[styles.iconButton, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Animated.View style={[styles.iconButton, { transform: [{ scale }], opacity }]}>{children}</Animated.View>
     </Pressable>
   );
 }
