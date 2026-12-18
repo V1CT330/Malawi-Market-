@@ -124,7 +124,7 @@ export function AccountScreens({language,initialScreen="menu",onLanguageChange,p
   {accountEmail?<AppButton label={"Sign out of "+accountEmail} variant="danger" fullWidth style={s.signOutButton} leftIcon={<MarketIcon name="account" size={18} color="#DC2626"/>} onPress={()=>Alert.alert("Sign out?","You will need to sign in again to access account features.",[{text:"Cancel"},{text:"Sign out",style:"destructive",onPress:()=>void supabase.auth.signOut()}])}/>:null}
  </>}
  {screen==="auth"&&<AuthScreen initialMode={passwordRecovery?"reset":"signin"} onBack={back} onDone={()=>{setScreen("menu");onPasswordRecoveryComplete();}}/>}
- {screen==="seller"&&<SellerPortal/>}
+ {screen==="seller"&&<SellerPortal onOpenDrafts={()=>setScreen("drafts")} onOpenAdvertiser={()=>setScreen("advertiser")}/>}
  {screen==="admin"&&<AdminDashboard/>}
  {screen==="advertiser"&&<AdvertiserPortal/>}
  {screen==="drafts"&&<>{header("Saved drafts")}{drafts.length?drafts.map(d=><View key={d.id} style={[s.card,{backgroundColor:accountSurface,borderColor:accountLine}]}><Text style={s.menuTitle}>{d.title}</Text><Text style={s.price}>{money(Number(d.price)||0)} · {d.category}</Text><Text style={s.meta}>{d.description||"No description"}</Text><Pressable onPress={()=>Alert.alert("Delete draft?","Remove this saved draft from this device?",[{text:"Cancel"},{text:"Delete",style:"destructive",onPress:()=>void persistDrafts(drafts.filter(x=>x.id!==d.id))}])}><Text style={s.delete}>Delete draft</Text></Pressable></View>):<Text style={s.empty}>No saved drafts on this device.</Text>}</>}
