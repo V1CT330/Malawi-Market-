@@ -13,6 +13,7 @@ import { CheckoutScreen } from "./src/screens/CheckoutScreen";
 import { QRToolsScreen } from "./src/screens/QRToolsScreen";
 import { marketText, MarketLanguage } from "./src/lib/i18n";
 import { MarketIcon } from "./src/components/MarketIcon";
+import { MarketSkeleton } from "./src/components/MarketSkeleton";
 
 type Category = { id: string; name: string; slug: string; icon?: string | null };
 type Product = {
@@ -325,7 +326,7 @@ export default function App() {
   };
 
   const adPlacement=(placement:"homepage"|"search"|"feed"|"business")=>adCampaigns.filter(ad=>ad.placement===placement).slice(0,2).map(ad=><Pressable key={ad.id} accessibilityRole="link" accessibilityLabel={"Sponsored: "+ad.title} style={s.adCard} onPress={()=>{void supabase.functions.invoke("onekhusa-payments",{body:{action:"track_ad_event",campaign_id:ad.id,event_type:"click"}});void Linking.openURL(ad.destination_url).catch(()=>Alert.alert("Unable to open advertisement","Check your internet connection and try again."));}}><Image source={{uri:ad.image_url}} style={s.adImage} resizeMode="cover"/><View style={s.adCopy}><Text style={s.adLabel}>SPONSORED · {ad.business_name}</Text><Text numberOfLines={2} style={s.adTitle}>{ad.title}</Text><Text numberOfLines={2} style={s.adBody}>{ad.body}</Text><Text style={s.adLink}>Learn more ›</Text></View></Pressable>);
-  const nav = <View style={[s.bottomNav,{bottom:Platform.OS==="android"?32:8,height:isCompact?60:66,left:isTablet?18:8,right:isTablet?18:8,backgroundColor:palette.surface,borderTopColor:palette.border}]}>
+  const nav = <View style={[s.bottomNav,{bottom:Platform.OS==="android"?32:8,height:68,left:isTablet?18:8,right:isTablet?18:8,backgroundColor:palette.surface,borderTopColor:palette.border}]}>
     {[
       ["Home","Home","home"],
       ["Explore","Explore","explore"],
@@ -333,7 +334,7 @@ export default function App() {
       ["Wishlist","Wishlist","wishlist"],
       ["Account","My Account","account"],
     ].map(([tabName,label,icon]) =>
-      <Pressable key={tabName} accessibilityRole="button" accessibilityState={{selected:tab===tabName}} onPress={() => { setSelected(null); if(tabName==="Account")setAccountInitialScreen("menu"); setTab(tabName); }} style={[s.navItem,{backgroundColor:tab===tabName?(darkMode?"#39271d":"#FFF1E6"):"transparent",borderRadius:16,marginHorizontal:3}]}>
+      <Pressable key={tabName} accessibilityRole="button" accessibilityState={{selected:tab===tabName}} onPress={() => { setSelected(null); if(tabName==="Account")setAccountInitialScreen("menu"); setTab(tabName); }} style={[s.navItem,{backgroundColor:"transparent",borderRadius:16,marginHorizontal:3}]}>
         <View style={[s.navIndicator,tab===tabName&&s.navIndicatorActive]}/>
         <MarketIcon name={icon} size={isCompact?20:22} color={tab===tabName?"#F97316":palette.muted} filled={tab===tabName} />
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[s.navLabel,{color:tab===tabName?"#F97316":palette.muted,fontWeight:tab===tabName?"800":"600",fontSize:isCompact?11:12}]}>{marketText(language,label)}</Text>
@@ -459,7 +460,7 @@ export default function App() {
         <Text style={[s.filterHeading,{color:palette.text}]}>Condition</Text>
         <View style={s.filterRow}>{[["all","Any"],["new","New"],["used","Used"],["refurbished","Refurbished"]].map(([v,label])=><Pressable key={v} onPress={()=>setConditionFilter(v)} style={[s.filterPill,conditionFilter===v&&s.filterActive]}><Text style={[s.filterText,conditionFilter===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View></>:null}
       </View> : null}
-      {loading ? <View style={s.loading}><ActivityIndicator size="large" color="#ef7b25"/><Text style={s.loadingText}>Loading marketplace…</Text></View>
+      {loading ? <MarketSkeleton variant="home" />
         : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}} />
         : emptyCatalogue}
     </ScrollView>
