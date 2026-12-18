@@ -76,6 +76,7 @@ export default function App() {
   const [adCampaigns,setAdCampaigns]=useState<AdCampaign[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [qrProduct, setQrProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -267,6 +268,16 @@ export default function App() {
     return rows.sort((a,b) => Number(b.is_featured)-Number(a.is_featured));
   }, [products, category, query, conditionFilter, sortBy, priceMin, priceMax, locationFilter]);
 
+  const buyNow = (id: string) => {
+    const product = products.find(p => p.id === id);
+    if (!product || product.demo) { Alert.alert("Unavailable", "This listing cannot be purchased through checkout."); return; }
+    const inCart = cartRef.current.filter(x => x === id).length;
+    if (Number(product.stock_quantity) <= inCart) { Alert.alert("Stock limit reached", "There are no more units of this product available to add."); return; }
+    updateCart([...cartRef.current, id]);
+    setSelected(null);
+    setCheckout(true);
+  };
+
   const addToCart = (id: string) => {
     const product = products.find(p => p.id === id);
     if (!product) return;
@@ -296,6 +307,7 @@ export default function App() {
       Alert.alert("Product unavailable", "This product is not currently available in the loaded marketplace catalogue.");
       return;
     }
+    setSelectedImageIndex(0);
     setSelected(product);
     setTab("Home");
   };
@@ -313,7 +325,7 @@ export default function App() {
 
   const productCard = ({ item }: { item: Product }) => {
     const image = productImage(item);
-    return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => setSelected(item)}>
+    return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => {setSelectedImageIndex(0);setSelected(item);}}>
       <View style={[s.imageWrap,{backgroundColor:darkMode?"#252b35":"#f3f4f6"}]}>
         {image ? <Image source={{uri:image}} style={s.productImage} resizeMode="cover" /> :
           <View style={[s.productImage,s.imagePlaceholder]}><Text style={s.placeholderText}>No image</Text></View>}
@@ -351,9 +363,9 @@ export default function App() {
 
   const emptyCatalogue = <View style={s.emptyBox}>
     <View style={s.emptyIconBadge}><MarketIcon name="package" size={30} color="#F97316" /></View>
-    <Text style={s.emptyTitle}>No listings in this category yet</Text>
+    <Text style={s.emptyTitle}>No products listed yet</Text>
     <Text style={s.empty}>{loadError ? "We couldn’t load the catalogue just now. Check your connection and try again." : "Check back soon for new items from sellers across Malawi, or list your own product."}</Text>
-    <Pressable style={[s.primaryButton,{backgroundColor:"#F97316",width:"100%"}]} onPress={() => {setAccountInitialScreen("seller");setTab("Account");}}><Text style={s.primaryText}>Sell an item</Text></Pressable>
+    <Pressable style={[s.primaryButton,{backgroundColor:"#F97316",width:"100%"}]} onPress={() => {setAccountInitialScreen("seller");setTab("Account");}}><Text style={s.primaryText}>List a Product</Text></Pressable>
     <Pressable style={[s.outlineButton,{borderColor:"#F97316",width:"100%",alignItems:"center"}]} onPress={() => void loadCatalogue(true)}><Text style={[s.outlineText,{color:"#F97316"}]}>Refresh catalogue</Text></Pressable>
   </View>;
 
@@ -363,18 +375,18 @@ export default function App() {
     {checkout ? <CheckoutScreen items={cartProducts.map(({product,quantity})=>({id:product.id,title:product.title,price_mwk:product.price_mwk,quantity,demo:product.demo}))} onBack={()=>setCheckout(false)} onComplete={()=>{updateCart([]);setCheckout(false);setTab("Home");}} onOrderCreated={()=>{updateCart([]);}} />
     : selected ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:120,paddingHorizontal:isTablet?18:0}}>
       <Pressable onPress={() => setSelected(null)} style={s.back}><Text style={s.backText}>‹  {marketText(language,"Back to shopping")}</Text></Pressable>
-      {selectedImages.length ? <ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView> :
+      {selectedImages.length ? <View style={{position:"relative"}}><ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}} onMomentumScrollEnd={event=>setSelectedImageIndex(Math.round(event.nativeEvent.contentOffset.x/windowWidth))}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView><View style={s.imageCounter}><Text style={s.imageCounterText}>{Math.min(selectedImageIndex+1,selectedImages.length)} / {selectedImages.length}</Text></View></View> :
         <View style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))},s.imagePlaceholder]}><Text style={s.placeholderText}>No product image</Text></View>}
       <View style={{padding:18}}>
         <Text style={[s.detailTitle,{color:palette.text}]}>{selected.title}</Text>
         <Text style={[s.priceLarge,{color:palette.accent}]}>{money(selected.price_mwk)}</Text>
-        <Text style={s.seller}>{selected.seller?.name ?? "Malawi Market seller"}{selected.seller?.is_verified ? " · Verified seller" : ""}</Text>
+        <View style={s.sellerDetailCard}><View style={{flex:1}}><Text style={s.sellerDetailLabel}>SELLER</Text><Text style={[s.seller,{color:palette.text,fontWeight:"700"}]}>{selected.seller?.name ?? "Malawi Market seller"}{selected.seller?.is_verified ? "  ✓ Verified" : ""}</Text><Text style={s.detailMeta}>{selected.location || selected.seller?.location || "Location not provided"}</Text></View><View style={s.sellerTrustBadge}><Text style={s.sellerTrustText}>{selected.seller?.is_verified ? "VERIFIED" : "MARKETPLACE"}</Text></View></View>
         <Text style={s.detailMeta}>{selected.category?.name ?? "Marketplace"} · {selected.condition} · {selected.stock_quantity} available{selected.location ? " · "+selected.location : ""}</Text>
         {selected.demo ? <Text style={s.demoDetail}>DEMO LISTING — product, seller and price are illustrative only.</Text> : null}
         <Text style={s.detailDescription}>{selected.description || "No product description has been provided."}</Text>
         <ProductReviews productId={selected.id} />
         <Pressable style={[s.primaryButton,{backgroundColor:palette.text}]} onPress={() => { setSelected(null); setQrProduct(selected); setTab("QR"); }}><Text style={s.primaryText}>Show product QR code</Text></Pressable>
-        <Pressable disabled={selected.stock_quantity<=0} style={[s.primaryButton,{backgroundColor:palette.accent},selected.stock_quantity<=0&&{opacity:0.55}]} onPress={() => addToCart(selected.id)}><Text style={s.primaryText}>{marketText(language,selected.stock_quantity>0?"Add to cart":"Out of stock")}</Text></Pressable>
+        
         <Pressable style={s.reportButton} onPress={() => {
           Alert.alert("Report this listing","Send a report to the Malawi Market moderation team?",[
             {text:"Cancel",style:"cancel"},
@@ -388,6 +400,8 @@ export default function App() {
         }}><Text style={s.reportText}>Report this listing</Text></Pressable>
       </View>
     </ScrollView>
+    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><Pressable disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} style={[s.detailSecondaryAction,{opacity:selected.stock_quantity<=0||selected.demo?0.5:1}]}><Text style={s.detailSecondaryText}>Add to cart</Text></Pressable><Pressable disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} style={[s.detailBuyAction,{opacity:selected.stock_quantity<=0||selected.demo?0.5:1}]}><Text style={s.detailBuyText}>Buy now</Text></Pressable></View>
+    </View>
     : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
       {tab === "Search" ? <View style={[s.searchPageHeader,{backgroundColor:palette.surface,borderColor:palette.border}]}>
@@ -527,7 +541,7 @@ export default function App() {
         <View style={s.wishlistEmpty}><View style={s.wishlistHeart}><MarketIcon name="wishlist" size={34} color="#F97316" filled/></View><Text style={s.wishlistTitle}>Your wishlist is empty</Text><Text style={s.wishlistSubtitle}>Tap the heart icon on any product to save it for later.</Text><Pressable style={[s.primaryButton,{backgroundColor:"#F97316",minWidth:190}]} onPress={()=>setTab("Search")}><Text style={s.primaryText}>Start shopping</Text></Pressable></View>}
     </ScrollView>
     : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} />}
-    {nav}
+    {!selected ? nav : null}
     </View>
   </SafeAreaView>;
 }
@@ -542,7 +556,7 @@ const s = StyleSheet.create({
  hero:{backgroundColor:"#f36f21",marginHorizontal:14,marginTop:4,borderRadius:15,padding:19,overflow:"hidden"},heroTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},heroKicker:{color:"#ffbd82",fontSize:10,fontWeight:"900",letterSpacing:1.1},heroTag:{color:"#fff",fontSize:10,fontWeight:"900",letterSpacing:2,borderWidth:1,borderColor:"#ffbf91",borderRadius:5,paddingHorizontal:8,paddingVertical:5},heroTitle:{color:"#fff",fontSize:24,lineHeight:30,fontWeight:"900",marginTop:11},heroSub:{color:"#ffffff",fontSize:13,marginTop:7,lineHeight:19},heroButton:{backgroundColor:"#ef7b25",alignSelf:"flex-start",paddingHorizontal:16,paddingVertical:12,borderRadius:8,marginTop:14},heroButtonText:{color:"#fff",fontWeight:"900",fontSize:13},
  sectionHead:{paddingHorizontal:17,marginTop:22,marginBottom:12,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},sectionTitle:{fontSize:19,fontWeight:"800",color:"#252a31",letterSpacing:-.4},viewAll:{fontSize:13,color:"#D95F18",fontWeight:"800"},
  categoryRow:{paddingHorizontal:16,gap:11},categoryTile:{width:96,minHeight:104,backgroundColor:"#F8F9FB",borderRadius:17,padding:9,alignItems:"center",justifyContent:"center",gap:7,borderWidth:1,borderColor:"#EEF0F3"},categoryTileActive:{borderColor:"#ef7628",backgroundColor:"#ef7628"},categoryIcon:{width:44,height:44,borderRadius:12,backgroundColor:"#fff0e5",alignItems:"center",justifyContent:"center"},categoryIconActive:{backgroundColor:"#202124"},categoryIconText:{fontSize:20,fontWeight:"900",color:"#e87520"},categoryIconTextActive:{color:"#fff"},categoryText:{fontSize:12,lineHeight:16,fontWeight:"700",color:"#414b59",textAlign:"center"},categoryTextActive:{color:"#ffffff",fontWeight:"900"},
- productRow:{gap:12,marginBottom:16},card:{flex:1,backgroundColor:"#ffffff",borderWidth:1,borderColor:"#E9EDF2",borderRadius:18,overflow:"hidden",elevation:2,shadowColor:"#172033",shadowOpacity:0.055,shadowRadius:8,shadowOffset:{width:0,height:3}},imageWrap:{position:"relative",padding:6,backgroundColor:"#F5F6F8"},productImage:{width:"100%",aspectRatio:1,backgroundColor:"#F1F3F5",borderRadius:13},imagePlaceholder:{alignItems:"center",justifyContent:"center"},placeholderText:{fontSize:12,color:"#4b5563"},badge:{position:"absolute",left:9,top:9,backgroundColor:"#ef7b25",color:"#fff",fontSize:12,fontWeight:"900",paddingHorizontal:8,paddingVertical:5,borderRadius:5,overflow:"hidden"},heart:{position:"absolute",right:6,top:6,backgroundColor:"#fff",width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",elevation:2},
+ productRow:{gap:12,marginBottom:16},card:{flex:1,backgroundColor:"#ffffff",borderWidth:1,borderColor:"#E9EDF2",borderRadius:18,overflow:"hidden",elevation:2,shadowColor:"#172033",shadowOpacity:0.055,shadowRadius:8,shadowOffset:{width:0,height:3}},imageWrap:{position:"relative",padding:6,backgroundColor:"#F5F6F8"},productImage:{width:"100%",aspectRatio:1,backgroundColor:"#F1F3F5",borderRadius:13},imagePlaceholder:{alignItems:"center",justifyContent:"center"},imageCounter:{position:"absolute",right:14,bottom:14,backgroundColor:"rgba(17,24,39,0.78)",paddingHorizontal:11,paddingVertical:6,borderRadius:18},imageCounterText:{fontSize:11,fontWeight:"800",color:"#FFFFFF"},sellerDetailCard:{flexDirection:"row",alignItems:"center",padding:14,marginTop:14,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E5E7EB",borderRadius:14},sellerDetailLabel:{fontSize:10,fontWeight:"800",letterSpacing:1,color:"#6B7280"},sellerTrustBadge:{backgroundColor:"#FFF7ED",paddingHorizontal:9,paddingVertical:6,borderRadius:14},sellerTrustText:{fontSize:9,fontWeight:"900",color:"#9A3412"},detailActionBar:{flexDirection:"row",gap:10,paddingHorizontal:14,paddingTop:12,paddingBottom:14,borderTopWidth:1,alignItems:"center"},detailSecondaryAction:{flex:1,minHeight:48,borderWidth:1,borderColor:"#F97316",borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#FFF7ED"},detailSecondaryText:{fontSize:13,fontWeight:"800",color:"#C2410C"},detailBuyAction:{flex:1,minHeight:48,borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#F97316"},detailBuyText:{fontSize:13,fontWeight:"800",color:"#FFFFFF"},placeholderText:{fontSize:12,color:"#4b5563"},badge:{position:"absolute",left:9,top:9,backgroundColor:"#ef7b25",color:"#fff",fontSize:12,fontWeight:"900",paddingHorizontal:8,paddingVertical:5,borderRadius:5,overflow:"hidden"},heart:{position:"absolute",right:6,top:6,backgroundColor:"#fff",width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",elevation:2},
  cardInfo:{paddingHorizontal:10,paddingTop:8,paddingBottom:10},productName:{fontSize:14,fontWeight:"700",color:"#202b3c",lineHeight:19,minHeight:38},price:{fontSize:16,fontWeight:"800",color:"#111827",marginTop:7,letterSpacing:-.25},oldPrice:{fontSize:12,color:"#5b6470",textDecorationLine:"line-through"},seller:{fontSize:12,color:"#4b5563",marginTop:7},addButton:{backgroundColor:"#F97316",borderRadius:10,alignItems:"center",justifyContent:"center",paddingHorizontal:10,paddingVertical:8,marginTop:9,minHeight:42},addText:{color:"#fff",fontWeight:"800",fontSize:13,letterSpacing:0},
  bottomNav:{position:"absolute",bottom:8,left:10,right:10,height:66,borderTopWidth:1,borderTopColor:"#ECEEF1",backgroundColor:"#FFFFFF",flexDirection:"row",justifyContent:"space-around",alignItems:"center",paddingHorizontal:5,paddingBottom:2,borderRadius:22,elevation:10,shadowColor:"#172033",shadowOpacity:0.09,shadowRadius:16,shadowOffset:{width:0,height:5}},navItem:{alignItems:"center",justifyContent:"center",flex:1,minHeight:58,paddingHorizontal:2},navIndicator:{width:24,height:3,borderRadius:3,backgroundColor:"transparent",marginBottom:5},navIndicatorActive:{backgroundColor:"#F97316"},navIcon:{fontSize:24},navLabel:{fontSize:11,fontWeight:"700",marginTop:4},
  demoNotice:{marginHorizontal:14,marginTop:8,padding:10,borderRadius:8,backgroundColor:"#fff4e9"},demoNoticeText:{fontSize:10,color:"#8b4c18",fontWeight:"700",lineHeight:15},demoDetail:{fontSize:11,color:"#9a5b20",fontWeight:"800",marginTop:10},trust:{margin:15,padding:18,backgroundColor:"#fff",borderWidth:1,borderColor:"#d9dde3",borderRadius:12},trustTitle:{fontWeight:"900",fontSize:16,color:"#252a31"},trustText:{fontSize:13,color:"#4b5563",marginTop:5,lineHeight:19},
