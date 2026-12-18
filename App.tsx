@@ -14,6 +14,8 @@ import { QRToolsScreen } from "./src/screens/QRToolsScreen";
 import { marketText, MarketLanguage } from "./src/lib/i18n";
 import { MarketIcon } from "./src/components/MarketIcon";
 import { MarketSkeleton } from "./src/components/MarketSkeleton";
+import { AppButton } from "./src/components/AppButton";
+import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 
 type Category = { id: string; name: string; slug: string; icon?: string | null };
 type Product = {
@@ -51,7 +53,7 @@ export default function App() {
   const [language, setLanguage] = useState<MarketLanguage>("English");
   const [appearance,setAppearance]=useState<{theme:"light"|"dark";accentColor:string}>({theme:"light",accentColor:"#F97316"});
   const darkMode=appearance.theme==="dark";
-  const palette={background:darkMode?"#111827":"#F9FAFB",surface:darkMode?"#1F2937":"#FFFFFF",text:darkMode?"#F9FAFB":"#111827",muted:darkMode?"#CBD5E1":"#4B5563",border:darkMode?"#374151":"#E5E7EB",accent:appearance.accentColor,commerce:"#F97316",energy:"#F97316",success:"#16A34A",gold:"#E7B93F"};
+  const palette={background:darkMode?"#111827":"#F6F7F9",surface:darkMode?"#1F2937":"#FFFFFF",text:darkMode?"#F9FAFB":"#111827",muted:darkMode?"#CBD5E1":"#4B5563",border:darkMode?"#374151":"#E5E7EB",accent:appearance.accentColor,commerce:"#F97316",energy:"#F97316",success:"#16A34A",gold:"#E7B93F"};
 
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [checkout, setCheckout] = useState(false);
@@ -365,8 +367,8 @@ export default function App() {
     <View style={s.emptyIconBadge}><MarketIcon name="package" size={30} color="#F97316" /></View>
     <Text style={s.emptyTitle}>No products listed yet</Text>
     <Text style={s.empty}>{loadError ? "We couldn’t load the catalogue just now. Check your connection and try again." : "Be the first to list an item or check back soon for new arrivals across Malawi."}</Text>
-    <Pressable style={[s.primaryButton,{backgroundColor:"#F97316",width:"100%"}]} onPress={() => {setAccountInitialScreen("seller");setTab("Account");}}><Text style={s.primaryText}>List a Product</Text></Pressable>
-    <Pressable style={[s.outlineButton,{borderColor:"#F97316",width:"100%",alignItems:"center"}]} onPress={() => void loadCatalogue(true)}><Text style={[s.outlineText,{color:"#F97316"}]}>Refresh catalogue</Text></Pressable>
+    <AppButton label="List a Product" fullWidth onPress={() => {setAccountInitialScreen("seller");setTab("Account");}} />
+    <AppButton label="Refresh catalogue" variant="secondary" fullWidth onPress={() => void loadCatalogue(true)} />
   </View>;
 
   return <SafeAreaView style={[s.safe,{backgroundColor:palette.background,paddingTop:Platform.OS==="android"?(StatusBar.currentHeight ?? 0):0}]}>
@@ -400,7 +402,7 @@ export default function App() {
         }}><Text style={s.reportText}>Report this listing</Text></Pressable>
       </View>
     </ScrollView>
-    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><Pressable disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} style={[s.detailSecondaryAction,{opacity:selected.stock_quantity<=0||selected.demo?0.5:1}]}><Text style={s.detailSecondaryText}>Add to cart</Text></Pressable><Pressable disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} style={[s.detailBuyAction,{opacity:selected.stock_quantity<=0||selected.demo?0.5:1}]}><Text style={s.detailBuyText}>Buy now</Text></Pressable></View>
+    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><AppButton label="Add to cart" variant="secondary" style={{flex:1}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} /><AppButton label="Buy now" style={{flex:1}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} /></View>
     </View>
     : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
@@ -448,12 +450,13 @@ export default function App() {
         <View style={s.promoCarousel}>
           <ScrollView showsVerticalScrollIndicator={false} ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={event=>setPromoIndex(Math.round(event.nativeEvent.contentOffset.x/promoPageWidth))}>
-            {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:slide.color}]} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}}>
+            {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:"transparent"}]} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}}>
+              <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Defs><LinearGradient id="marketPromoGradient" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FF7A00"/><Stop offset="0.55" stopColor="#F97316"/><Stop offset="1" stopColor="#EA580C"/></LinearGradient></Defs><Rect width="100" height="100" fill="url(#marketPromoGradient)"/></Svg>
               <View style={s.promoCopy}>
                 <Text style={s.promoKicker}>{slide.kicker}</Text>
                 <Text style={s.promoTitle}>{slide.title}</Text>
                 <Text style={s.promoSub}>{slide.body}</Text>
-                <View style={s.promoButton}><Text style={s.promoButtonText}>Explore marketplace  ›</Text></View>
+                <AppButton label="Explore marketplace" variant="hero" compact rightIcon={<Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800"}}>›</Text>} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}} />
               </View>
               <View style={s.promoVisual}><View style={s.promoVisualHalo}/>{slide.product?.images?.[0]?.image_url?<Image source={{uri:slide.product.images[0].image_url}} style={s.promoProductImage} resizeMode="cover"/>:null}<View style={s.promoProductTag}><Text style={s.promoProductTagText}>{index===2?"SELL LOCAL":"SHOP LOCAL"}</Text></View></View>
             </Pressable>)}
@@ -538,7 +541,7 @@ export default function App() {
     : tab === "Wishlist" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Wishlist")}</Text>
       {savedProducts.length ? <FlatList showsVerticalScrollIndicator={false} data={savedProducts} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> :
-        <View style={s.wishlistEmpty}><View style={s.wishlistHeart}><MarketIcon name="wishlist" size={34} color="#F97316" filled/></View><Text style={s.wishlistTitle}>Your wishlist is empty</Text><Text style={s.wishlistSubtitle}>Save items you love while browsing to compare prices and buy later.</Text><Pressable style={[s.primaryButton,{backgroundColor:"#F97316",minWidth:190}]} onPress={()=>setTab("Search")}><Text style={s.primaryText}>Browse Marketplace</Text></Pressable></View>}
+        <View style={s.wishlistEmpty}><View style={s.wishlistHeart}><MarketIcon name="wishlist" size={34} color="#F97316" filled/></View><Text style={s.wishlistTitle}>Your wishlist is empty</Text><Text style={s.wishlistSubtitle}>Save items you love while browsing to compare prices and buy later.</Text><AppButton label="Browse Marketplace" onPress={()=>setTab("Search")} /></View>}
     </ScrollView>
     : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} />}
     {!selected ? nav : null}
