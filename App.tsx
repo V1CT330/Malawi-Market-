@@ -105,7 +105,7 @@ export default function App() {
     let active=true;
     AsyncStorage.getItem("@malawi-market/profile").then(raw=>{
       if(!active||!raw)return;
-      try{const saved=JSON.parse(raw);const theme=saved.theme==="dark"?"dark":"light";const accentColor=/^#[0-9a-fA-F]{6}$/.test(saved.accentColor)?saved.accentColor:"#F97316";setAppearance({theme,accentColor});}catch{}
+      try{const saved=JSON.parse(raw);const theme=saved.theme==="dark"?"dark":"light";const accentColor=/^#[0-9a-fA-F]{6}$/.test(saved.accentColor)?saved.accentColor:"#F97316";setAppearance({theme,accentColor});setHomeLocation(typeof saved.location==="string"?saved.location.trim():"");}catch{}
     }).catch(()=>{});
     return()=>{active=false;};
   }, []);
@@ -139,14 +139,13 @@ export default function App() {
         return;
       }
       const [profileResult, notificationResult] = await Promise.all([
-        supabase.from("profiles").select("display_name,location").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
         supabase.from("market_notifications").select("id", { count: "exact", head: true })
           .eq("user_id", user.id).is("read_at", null),
       ]);
       if (!active) return;
       const metadataName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0];
       setHomeName(profileResult.data?.display_name?.trim() || metadataName || "there");
-      setHomeLocation(profileResult.data?.location?.trim() || "");
       setUnreadNotifications(notificationResult.count ?? 0);
     };
     void loadHomeIdentity();
