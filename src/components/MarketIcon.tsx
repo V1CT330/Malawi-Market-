@@ -4,7 +4,7 @@ import {
   Cpu, Shirt, House, Smartphone, Laptop, Sparkles, Sprout, CarFront, Dumbbell,
   BookOpen, CookingPot, BriefcaseBusiness, Store, Package, Bell, Megaphone, Building2,
   Settings, LayoutDashboard, FileText, TrendingUp, Newspaper, Briefcase, CloudSun, SlidersHorizontal,
-  MapPin, Trophy, CircleHelp
+  MapPin, Trophy
 } from "lucide-react-native";
 
 const icons = {
@@ -14,7 +14,7 @@ const icons = {
   computers: Laptop, beauty: Sparkles, agriculture: Sprout, "vehicles-parts": CarFront,
   "sports-outdoors": Dumbbell, "books-education": BookOpen, "kitchen-dining": CookingPot,
   "business-supplies": BriefcaseBusiness, seller: Store, orders: Package,
-  notifications: Bell, settings: Settings, admin: LayoutDashboard, drafts: FileText, store: Store, businesses: Building2, advertise: Megaphone, megaphone: Megaphone, sliders: SlidersHorizontal, package: Package,
+  notifications: Bell, settings: Settings, admin: LayoutDashboard, drafts: FileText, store: Store, businesses: Building2, advertise: Megaphone, megaphone: Megaphone, business: Building2, sliders: SlidersHorizontal, package: Package,
   stocks: TrendingUp, news: Newspaper, jobs: Briefcase, weather: CloudSun, map: MapPin,
   football: Trophy
 };
@@ -22,6 +22,6 @@ const icons = {
 type Props = { name: string; size?: number; color?: string; filled?: boolean };
 
 export function MarketIcon({ name, size = 22, color = "#e87520", filled = false }: Props) {
-  const Icon = icons[name as keyof typeof icons] ?? CircleHelp;
+  const Icon = icons[name as keyof typeof icons] ?? LayoutGrid;
   return <Icon size={size} color={color} fill={filled ? color : "none"} strokeWidth={2.1} />;
 }
