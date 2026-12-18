@@ -1,3 +1,5 @@
+import type { TextStyle } from "react-native";
+
 export const marketColors = {
   primary: "#F97316",
   gradientStart: "#FF7A00",
@@ -28,7 +30,7 @@ export const marketType = {
   sectionTitle: { fontSize: 17, fontWeight: "700" as const, letterSpacing: -0.2 },
   cardTitle: { fontSize: 14, fontWeight: "600" as const, lineHeight: 19, color: marketColors.text },
   metadata: { fontSize: 12, fontWeight: "400" as const, color: marketColors.muted },
-  price: { fontSize: 16, fontWeight: "800" as const, letterSpacing: -0.3, fontVariant: ["tabular-nums"] },
+  price: { fontSize: 16, fontWeight: "800" as const, letterSpacing: -0.3, fontVariant: ["tabular-nums"] as TextStyle["fontVariant"] },
 };
 
 export const marketElevation = {
