@@ -18,7 +18,7 @@ const slugify=(v:string)=>v.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").repl
 
 export function SellerPortal({onOpenDrafts,onOpenAdvertiser}:{onOpenDrafts?:()=>void;onOpenAdvertiser?:()=>void}){
  const [seller,setSeller]=useState<Seller|null>(null);const [kycStatus,setKycStatus]=useState<"none"|"pending"|"approved"|"rejected">("none");const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const actionLock=useRef(false);
- const [name,setName]=useState("");const [location,setLocation]=useState("");const [storeDescription,setStoreDescription]=useState("");const [productDescription,setProductDescription]=useState("");const [whatsapp,setWhatsapp]=useState("");
+ const [name,setName]=useState("");const [location,setLocation]=useState("");const [productLocation,setProductLocation]=useState("");const [storeDescription,setStoreDescription]=useState("");const [productDescription,setProductDescription]=useState("");const [whatsapp,setWhatsapp]=useState("");
  const [logoUrl,setLogoUrl]=useState("");const [bannerUrl,setBannerUrl]=useState("");const [pickedLogo,setPickedLogo]=useState<PickedImage|null>(null);const [pickedBanner,setPickedBanner]=useState<PickedImage|null>(null);
  const [title,setTitle]=useState("");const [price,setPrice]=useState("");const [category,setCategory]=useState("");const [condition,setCondition]=useState("new");const [quantity,setQuantity]=useState("1");const [imageUrl,setImageUrl]=useState("");const [pickedImages,setPickedImages]=useState<PickedImage[]>([]);const [existingImages,setExistingImages]=useState<{id:string;image_url:string;is_primary:boolean;sort_order:number}[]>([]);
  const [editingId,setEditingId]=useState<string|null>(null);const [categories,setCategories]=useState<Category[]>([]);
@@ -59,10 +59,10 @@ export function SellerPortal({onOpenDrafts,onOpenAdvertiser}:{onOpenDrafts?:()=>
   }
   setPickedImages(current=>[...current,...assets.map(asset=>({uri:asset.uri,mimeType:asset.mimeType??"image/jpeg",fileSize:asset.fileSize}))].slice(0,6-existingImages.length));
  };
- const clearForm=()=>{setEditingId(null);setTitle("");setPrice("");setQuantity("1");setImageUrl("");setPickedImages([]);setExistingImages([]);setProductDescription("");setCategory("");setCondition("new");setNegotiable(false);setShowListingForm(false);};
+ const clearForm=()=>{setEditingId(null);setTitle("");setPrice("");setQuantity("1");setImageUrl("");setPickedImages([]);setExistingImages([]);setProductDescription("");setCategory("");setCondition("new");setNegotiable(false);setProductLocation(location);setShowListingForm(false);};
  const saveDraft=async()=>{try{const raw=await AsyncStorage.getItem(DRAFTS_KEY);const drafts=raw?JSON.parse(raw):[];const draft={id:editingId??Date.now().toString(),title:title.trim()||"Untitled product",price,category:categories.find(x=>x.id===category)?.name??"Uncategorized",description:productDescription,createdAt:new Date().toISOString()};await AsyncStorage.setItem(DRAFTS_KEY,JSON.stringify([draft,...drafts.filter((x:any)=>x.id!==draft.id)]));Alert.alert("Draft saved","Your draft is saved on this device. Find it under Account → Saved Drafts.");}catch{Alert.alert("Could not save draft","Check device storage and try again.");}};
  const startEdit=(item:Listing)=>{
-  setEditingId(item.id);setTitle(item.title);setPrice(String(item.price_mwk));setQuantity(String(item.stock_quantity));setProductDescription(item.description??"");setCategory(item.category_id);setCondition(item.condition);setImageUrl("");setExistingImages([...(item.images??[])].sort((a,b)=>a.sort_order-b.sort_order));setPickedImages([]);setShowListingForm(true);
+  setEditingId(item.id);setTitle(item.title);setPrice(String(item.price_mwk));setProductLocation(item.location??location);setQuantity(String(item.stock_quantity));setProductDescription(item.description??"");setCategory(item.category_id);setCondition(item.condition);setImageUrl("");setExistingImages([...(item.images??[])].sort((a,b)=>a.sort_order-b.sort_order));setPickedImages([]);setShowListingForm(true);
  };
  const apply=async()=>{
   if(actionLock.current)return;
@@ -93,7 +93,7 @@ export function SellerPortal({onOpenDrafts,onOpenAdvertiser}:{onOpenDrafts?:()=>
   try{
    const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Sign in again to continue.");
    let productId=editingId;
-   const values={category_id:cat.id,title:title.trim(),slug:slugify(title)+"-"+Date.now().toString(36),description:productDescription.trim(),price_mwk:amount,condition,stock_quantity:stock,location:location.trim(),...(editingId?{}:{seller_id:seller.id,status:"published",published_at:new Date().toISOString()})};
+   const values={category_id:cat.id,title:title.trim(),slug:slugify(title)+"-"+Date.now().toString(36),description:productDescription.trim(),price_mwk:amount,condition,stock_quantity:stock,location:(productLocation.trim()||location.trim()),...(editingId?{}:{seller_id:seller.id,status:"published",published_at:new Date().toISOString()})};
    if(editingId){const {error}=await supabase.from("market_products").update(values).eq("id",editingId).eq("seller_id",seller.id);if(error)throw error;}
    else{const {data,error}=await supabase.from("market_products").insert(values).select("id").single();if(error)throw error;productId=data.id;}
     if(!productId)throw new Error("Could not identify the product listing to attach photos.");
@@ -178,7 +178,7 @@ export function SellerPortal({onOpenDrafts,onOpenAdvertiser}:{onOpenDrafts?:()=>
   <Text style={s.label}>Category</Text><Pressable style={s.categorySelect} onPress={()=>setCategoryPicker(true)}><Text style={{color:category?"#111827":"#9CA3AF",fontSize:14}}>{categories.find(x=>x.id===category)?.name??"Choose a category"}</Text><Text style={{color:"#F97316",fontSize:20}}>⌄</Text></Pressable>
   <Text style={s.label}>Condition</Text><View style={s.pills}>{[{v:"new",label:"New"},{v:"used",label:"Used - Good"},{v:"refurbished",label:"Refurbished"}].map(x=><Pressable key={x.v} onPress={()=>setCondition(x.v)} style={[s.pill,condition===x.v&&s.pillActive]}><Text style={[s.pillText,condition===x.v&&{color:"#fff"}]}>{x.label}</Text></Pressable>)}</View>
   <Text style={s.label}>Stock quantity</Text><TextInput value={quantity} onChangeText={setQuantity} keyboardType="numeric" style={s.input}/>
-  <Text style={s.label}>City / District</Text><View style={s.cityPills}>{cities.map(city=><Pressable key={city} onPress={()=>setLocation(city)} style={[s.pill,location.toLowerCase()===city.toLowerCase()&&s.pillActive]}><Text style={[s.pillText,location.toLowerCase()===city.toLowerCase()&&{color:"#FFFFFF"}]}>{city}</Text></Pressable>)}</View><TextInput value={location} onChangeText={setLocation} style={s.input} placeholder="Or enter another district"/>
+  <Text style={s.label}>City / District</Text><View style={s.cityPills}>{cities.map(city=><Pressable key={city} onPress={()=>setProductLocation(city)} style={[s.pill,productLocation.toLowerCase()===city.toLowerCase()&&s.pillActive]}><Text style={[s.pillText,productLocation.toLowerCase()===city.toLowerCase()&&{color:"#FFFFFF"}]}>{city}</Text></Pressable>)}</View><TextInput value={productLocation} onChangeText={setProductLocation} style={s.input} placeholder="Or enter another district"/>
   <Text style={s.label}>Product photos · up to 5</Text>
   {(existingImages.length>0||pickedImages.length>0)?<ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingVertical:8}}>
    {existingImages.map(image=><View key={image.id} style={{position:"relative"}}><Image source={{uri:image.image_url}} style={s.galleryPreview}/><Text style={s.photoTag}>{image.is_primary?"COVER":"EXISTING"}</Text></View>)}
