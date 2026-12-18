@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import {ScrollView,View,Text,TextInput,Pressable,StyleSheet,Alert,ActivityIndicator,Image,Linking,StatusBar} from "react-native";
+import {ScrollView,View,Text,TextInput,Pressable,StyleSheet,Alert,ActivityIndicator,Image,Linking,StatusBar,Modal} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {AppButton} from "../components/AppButton";
 import {marketType,marketElevation} from "../theme/marketTheme";
