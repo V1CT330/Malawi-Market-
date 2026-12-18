@@ -352,7 +352,7 @@ export default function App() {
       ["Explore","Explore","explore"],
       ["Search","Shop","search"],
       ["Wishlist","Wishlist","wishlist"],
-      ["Account","My Account","account"],
+      ["Account","Account","account"],
     ].map(([tabName,label,icon]) =>
       <Pressable key={tabName} accessibilityRole="button" accessibilityState={{selected:tab===tabName}} onPress={() => { setSelected(null); if(tabName==="Account")setAccountInitialScreen("menu"); setTab(tabName); }} style={[s.navItem,{backgroundColor:"transparent",borderRadius:16,marginHorizontal:3}]}>
         <View style={[s.navIndicator,tab===tabName&&s.navIndicatorActive]}/>
