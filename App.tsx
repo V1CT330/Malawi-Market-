@@ -14,7 +14,7 @@ import { QRToolsScreen } from "./src/screens/QRToolsScreen";
 import { marketText, MarketLanguage } from "./src/lib/i18n";
 import { MarketIcon } from "./src/components/MarketIcon";
 import { MarketSkeleton } from "./src/components/MarketSkeleton";
-import { AppButton } from "./src/components/AppButton";
+import { AppButton, IconButton } from "./src/components/AppButton";
 import { marketColors, marketType, marketElevation } from "./src/theme/marketTheme";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 
@@ -420,14 +420,12 @@ export default function App() {
           <View style={s.homeBrandRow}>
             <View style={s.homeLogoWrap}><View style={s.homeLogoGlow}/><Image source={require("./assets/logo.png")} style={s.homeLogo} resizeMode="contain" /></View>
             <View style={s.homeActions}>
-              <Pressable accessibilityRole="button" accessibilityLabel={unreadNotifications ? `${unreadNotifications} unread notifications` : "Notifications"} onPress={() => setTab("Account")} style={s.homeAction}>
-                <MarketIcon name="notifications" size={25} color={darkMode?"#f3f4f6":"#34241b"} />
-                {unreadNotifications > 0 ? <View style={s.notificationDot} /> : null}
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Open shopping cart" onPress={() => setTab("Cart")} style={[s.homeAction,s.homeAvatar]}>
-                <MarketIcon name="cart" size={24} color={darkMode?"#f3f4f6":"#34241b"} />
-                {cart.length > 0 ? <Text style={s.cartCount}>{cart.length > 99 ? "99+" : cart.length}</Text> : null}
-              </Pressable>
+              <IconButton accessibilityLabel={unreadNotifications ? `${unreadNotifications} unread notifications` : "Notifications"} onPress={() => setTab("Account")} style={s.homeAction}>
+                <View><MarketIcon name="notifications" size={22} color={darkMode?"#f3f4f6":"#34241b"} />{unreadNotifications > 0 ? <View style={s.notificationDot} /> : null}</View>
+              </IconButton>
+              <IconButton accessibilityLabel="Open shopping cart" onPress={() => setTab("Cart")} style={[s.homeAction,s.homeAvatar]}>
+                <View><MarketIcon name="cart" size={22} color={darkMode?"#f3f4f6":"#34241b"} />{cart.length > 0 ? <Text style={s.cartCount}>{cart.length > 99 ? "99+" : cart.length}</Text> : null}</View>
+              </IconButton>
             </View>
           </View>
           <Text numberOfLines={1} style={[s.homeGreeting,{color:darkMode?"#f3f4f6":"#342018"}]}>Hello, {homeName==="there"?"there":homeName.trim().split(/\s+/).map(part=>part.charAt(0).toUpperCase()+part.slice(1).toLowerCase()).join(" ")} 👋</Text>
@@ -451,7 +449,7 @@ export default function App() {
         <View style={s.promoCarousel}>
           <ScrollView showsVerticalScrollIndicator={false} ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={event=>setPromoIndex(Math.round(event.nativeEvent.contentOffset.x/promoPageWidth))}>
-            {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:"transparent"}]} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}}>
+            {promoSlides.map((slide,index)=><Pressable key={slide.id} style={[s.promoBanner,{width:promoPageWidth,backgroundColor:"transparent"}]} onPress={()=>{}}>
               <Svg pointerEvents="none" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Defs><LinearGradient id="marketPromoGradient" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FF7A00"/><Stop offset="0.55" stopColor="#F97316"/><Stop offset="1" stopColor="#EA580C"/></LinearGradient></Defs><Rect width="100" height="100" fill="url(#marketPromoGradient)"/></Svg>
               <View style={s.promoCopy}>
                 <Text style={s.promoKicker}>{slide.kicker}</Text>
