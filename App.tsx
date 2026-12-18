@@ -40,7 +40,7 @@ const productImage = (p: Product) =>
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
-  const promoScrollRef = useRef<ScrollView showsVerticalScrollIndicator={false}>(null);
+  const promoScrollRef = useRef<ScrollView | null>(null);
   const [promoIndex, setPromoIndex] = useState(0);
   const isCompact = windowWidth < 360;
   const isTablet = windowWidth >= 600;
