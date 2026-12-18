@@ -1,20 +1,20 @@
 import React from "react";
 import {
-  Home, Compass, Search, Heart, UserRound, LayoutGrid, Star, ShoppingBag, QrCode,
+  Home, Compass, Search, Heart, UserRound, LayoutGrid, Layers, Star, ShoppingBag, QrCode,
   Cpu, Shirt, House, Smartphone, Laptop, Sparkles, Sprout, CarFront, Dumbbell,
-  BookOpen, CookingPot, BriefcaseBusiness, Store, Package, Bell,
-  Settings, LayoutDashboard, FileText, TrendingUp, Newspaper, Briefcase, CloudSun,
+  BookOpen, CookingPot, BriefcaseBusiness, Store, Package, Bell, Megaphone, Building2,
+  Settings, LayoutDashboard, FileText, TrendingUp, Newspaper, Briefcase, CloudSun, SlidersHorizontal,
   MapPin, Trophy, CircleHelp
 } from "lucide-react-native";
 
 const icons = {
   home: Home, explore: Compass, search: Search, wishlist: Heart, account: UserRound,
-  categories: LayoutGrid, "all-products": LayoutGrid, featured: Star, cart: ShoppingBag, qr: QrCode,
-  electronics: Cpu, fashion: Shirt, "home-living": House, "phones-tablets": Smartphone,
+  categories: LayoutGrid, "all-products": Layers, featured: Star, cart: ShoppingBag, qr: QrCode,
+  electronics: Cpu, fashion: Shirt, "home-living": House, "phones-tablets": Smartphone, "phones-accessories": Smartphone, smartphone: Smartphone,
   computers: Laptop, beauty: Sparkles, agriculture: Sprout, "vehicles-parts": CarFront,
   "sports-outdoors": Dumbbell, "books-education": BookOpen, "kitchen-dining": CookingPot,
   "business-supplies": BriefcaseBusiness, seller: Store, orders: Package,
-  notifications: Bell, settings: Settings, admin: LayoutDashboard, drafts: FileText,
+  notifications: Bell, settings: Settings, admin: LayoutDashboard, drafts: FileText, store: Store, businesses: Building2, advertise: Megaphone, megaphone: Megaphone, sliders: SlidersHorizontal, package: Package,
   stocks: TrendingUp, news: Newspaper, jobs: Briefcase, weather: CloudSun, map: MapPin,
   football: Trophy
 };
