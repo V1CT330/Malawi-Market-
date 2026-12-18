@@ -84,11 +84,11 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
     businesses:{accent:"#15803D",tint:"#DCFCE7",darkTint:"#183b29",label:"Business"},
   };
   const topic=topicPalette[section];
-  const surface=darkMode?"#1b1f27":"#ffffff";
-  const page=darkMode?"#111318":"#ffffff";
-  const ink=darkMode?"#f3f4f6":"#202124";
-  const muted=darkMode?"#aab2bf":"#4b5563";
-  const line=darkMode?"#343b47":"#d9dde3";
+  const surface=darkMode?"#1F2937":"#FFFFFF";
+  const page=darkMode?"#111827":"#F9FAFB";
+  const ink=darkMode?"#F9FAFB":"#111827";
+  const muted=darkMode?"#CBD5E1":"#4B5563";
+  const line=darkMode?"#374151":"#E5E7EB";
   const [newsCategory,setNewsCategory] = useState("All");
   const [sportsCategory,setSportsCategory] = useState("All sports");
   const [sportsMatchTab,setSportsMatchTab] = useState("All");
