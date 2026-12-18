@@ -144,10 +144,10 @@ export function AdminKycReview(){
 }
 
 const k=StyleSheet.create({
- card:{backgroundColor:"#fff",padding:15,borderRadius:14,borderWidth:1,borderColor:"#d9dde3",marginTop:12,gap:7},
+ card:{backgroundColor:"#FFFFFF",padding:15,borderRadius:14,borderWidth:1,borderColor:"#E5E7EB",marginTop:12,gap:7},
  heading:{fontSize:16,fontWeight:"900",color:"#252a31"},meta:{fontSize:11,color:"#4b5563",lineHeight:17},label:{fontSize:11,fontWeight:"800",color:"#414b59",marginTop:8,marginBottom:5},
- input:{backgroundColor:"#fff",borderWidth:1,borderColor:"#cbd1d9",borderRadius:10,padding:12,fontSize:13,color:"#252a31"},
- types:{flexDirection:"row",flexWrap:"wrap",gap:7},type:{paddingHorizontal:11,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#cbd1d9"},typeActive:{backgroundColor:"#f36f21",borderColor:"#f36f21"},typeText:{fontSize:10,fontWeight:"800",color:"#414b59"},
+ input:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E5E7EB",borderRadius:10,padding:12,fontSize:13,color:"#252a31"},
+ types:{flexDirection:"row",flexWrap:"wrap",gap:7},type:{paddingHorizontal:11,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#cbd1d9"},typeActive:{backgroundColor:"#F97316",borderColor:"#F97316"},typeText:{fontSize:10,fontWeight:"800",color:"#414b59"},
  upload:{padding:12,borderRadius:10,backgroundColor:"#202124",alignItems:"center",marginTop:8},uploadText:{fontSize:11,fontWeight:"900",color:"#ffffff"},
  preview:{width:"100%",height:150,resizeMode:"contain",backgroundColor:"#eef0f3",borderRadius:9},
  submit:{backgroundColor:"#ef7628",padding:14,borderRadius:10,alignItems:"center",marginTop:8},submitText:{fontSize:12,fontWeight:"900",color:"#fff"},
