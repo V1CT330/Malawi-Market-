@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-export type AppButtonVariant = "primary" | "hero" | "secondary" | "outline" | "chip" | "danger";
+export type AppButtonVariant = "primary" | "hero" | "secondary" | "outline" | "chip" | "chipActive" | "danger";
 
 type AppButtonProps = {
   label: string;
@@ -76,7 +76,7 @@ export function AppButton({
           {loading ? <ActivityIndicator size="small" color={variant === "secondary" || variant === "outline" || variant === "chip" ? "#C2410C" : variant === "danger" ? "#DC2626" : "#FFFFFF"} /> : (
             <>
               {leftIcon}
-              <Text numberOfLines={1} style={[styles.label, styles[variant + "Label" as keyof typeof styles] as TextStyle, textStyle]}>{label}</Text>
+              <Text numberOfLines={1} style={[styles.label, labelStyles[variant], textStyle]}>{label}</Text>
               {rightIcon}
             </>
           )}
@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
   secondary: { minHeight: 46, backgroundColor: "#FFF7ED", borderWidth: 1.5, borderColor: "#FDBA74", paddingHorizontal: 16 },
   outline: { minHeight: 46, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 16 },
   chip: { minHeight: 36, borderRadius: 999, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 14 },
+  chipActive: { minHeight: 36, borderRadius: 999, backgroundColor: "#F97316", borderWidth: 1, borderColor: "#F97316", paddingHorizontal: 14, shadowColor: "#F97316", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 5, elevation: 2 },
   danger: { minHeight: 48, backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", paddingHorizontal: 16 },
   gradientBase: { backgroundColor: "transparent", shadowColor: "#F97316" },
   compact: { minHeight: 40, paddingHorizontal: 14 },
@@ -132,8 +133,19 @@ const styles = StyleSheet.create({
   secondaryLabel: { color: "#C2410C", fontSize: 14 },
   outlineLabel: { color: "#374151", fontSize: 14 },
   chipLabel: { color: "#4B5563", fontSize: 12, fontWeight: "600" },
+  chipActiveLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   dangerLabel: { color: "#DC2626", fontSize: 14 },
   disabled: { opacity: 0.45 },
   iconPressable: { minWidth: 44, minHeight: 44 },
   iconButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#FFF7ED", alignItems: "center", justifyContent: "center" },
 });
+
+const labelStyles: Record<AppButtonVariant, TextStyle> = {
+  primary: styles.primaryLabel,
+  hero: styles.heroLabel,
+  secondary: styles.secondaryLabel,
+  outline: styles.outlineLabel,
+  chip: styles.chipLabel,
+  chipActive: styles.chipActiveLabel,
+  danger: styles.dangerLabel,
+};
