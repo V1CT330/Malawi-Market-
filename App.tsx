@@ -388,7 +388,7 @@ export default function App() {
         {selected.demo ? <Text style={s.demoDetail}>DEMO LISTING — product, seller and price are illustrative only.</Text> : null}
         <Text style={s.detailDescription}>{selected.description || "No product description has been provided."}</Text>
         <ProductReviews productId={selected.id} />
-        <Pressable style={[s.primaryButton,{backgroundColor:palette.text}]} onPress={() => { setSelected(null); setQrProduct(selected); setTab("QR"); }}><Text style={s.primaryText}>Show product QR code</Text></Pressable>
+        <AppButton label="Show product QR code" variant="outline" fullWidth onPress={() => { setSelected(null); setQrProduct(selected); setTab("QR"); }} />
         
         <Pressable style={s.reportButton} onPress={() => {
           Alert.alert("Report this listing","Send a report to the Malawi Market moderation team?",[
@@ -403,7 +403,7 @@ export default function App() {
         }}><Text style={s.reportText}>Report this listing</Text></Pressable>
       </View>
     </ScrollView>
-    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><AppButton label="Add to cart" variant="secondary" style={{flex:1}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} /><AppButton label="Buy now" style={{flex:1}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} /></View>
+    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><AppButton label="Add to cart" variant="secondary" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} /><AppButton label="Buy now" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} /></View>
     </View>
     : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
@@ -499,9 +499,9 @@ export default function App() {
                 <Pressable accessibilityRole="button" accessibilityLabel="Close filters" onPress={()=>setFiltersExpanded(false)} style={s.filterClose}><Text style={{fontSize:23,color:palette.muted}}>×</Text></Pressable>
               </View>
               <Text style={[s.filterHeading,{color:palette.text}]}>Sort by</Text>
-              <View style={s.filterRow}>{[["relevance","Featured"],["price-low","Price: low to high"],["price-high","Price: high to low"],["name","Name"]].map(([v,label])=><Pressable key={v} onPress={()=>setSortBy(v)} style={[s.filterPill,sortBy===v&&s.filterActive]}><Text style={[s.filterText,sortBy===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View>
+              <View style={s.filterRow}>{[["relevance","Featured"],["price-low","Price: low to high"],["price-high","Price: high to low"],["name","Name"]].map(([v,label])=><AppButton key={v} label={label} variant={sortBy===v?"chipActive":"chip"} compact onPress={()=>setSortBy(v)} />)}</View>
               <Text style={[s.filterHeading,{color:palette.text}]}>Condition</Text>
-              <View style={s.filterRow}>{[["all","Any"],["new","New"],["used","Used"],["refurbished","Refurbished"]].map(([v,label])=><Pressable key={v} onPress={()=>setConditionFilter(v)} style={[s.filterPill,conditionFilter===v&&s.filterActive]}><Text style={[s.filterText,conditionFilter===v&&{color:"#fff"}]}>{label}</Text></Pressable>)}</View>
+              <View style={s.filterRow}>{[["all","Any"],["new","New"],["used","Used"],["refurbished","Refurbished"]].map(([v,label])=><AppButton key={v} label={label} variant={conditionFilter===v?"chipActive":"chip"} compact onPress={()=>setConditionFilter(v)} />)}</View>
               <Text style={[s.filterHeading,{color:palette.text}]}>Price range (MK)</Text>
               <View style={s.filterInputRow}>
                 <TextInput value={priceMin} onChangeText={setPriceMin} keyboardType="number-pad" placeholder="Minimum" placeholderTextColor={palette.muted} style={[s.filterInput,{color:palette.text,borderColor:palette.border}]}/>
@@ -536,7 +536,7 @@ export default function App() {
           <Pressable onPress={() => updateCart(v => v.filter(id=>id!==p.id))}><Text style={{color:"#c44",padding:8}}>Remove</Text></Pressable>
         </View>)}
         <Text style={s.total}>Subtotal: {money(cartTotal)}</Text>
-        <Pressable style={s.primaryButton} onPress={()=>{if(cartProducts.some(item=>item.product.demo)){Alert.alert("Demo preview only","Remove demo products from your cart before starting a real checkout.");return;}setCheckout(true);}}><Text style={s.primaryText}>{marketText(language,"Proceed to secure checkout")}</Text></Pressable>
+        <AppButton label={marketText(language,"Proceed to secure checkout")} fullWidth onPress={()=>{if(cartProducts.some(item=>item.product.demo)){Alert.alert("Demo preview only","Remove demo products from your cart before starting a real checkout.");return;}setCheckout(true);}} />
         <Text style={s.detailDescription}>Checkout uses OneKhusa. Payment is only confirmed after a verified provider notification.</Text>
         </>}
     </ScrollView>
