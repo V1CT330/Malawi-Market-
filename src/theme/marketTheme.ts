@@ -28,7 +28,7 @@ export const marketType = {
   sectionTitle: { fontSize: 17, fontWeight: "700" as const, letterSpacing: -0.2 },
   cardTitle: { fontSize: 14, fontWeight: "600" as const, lineHeight: 19, color: marketColors.text },
   metadata: { fontSize: 12, fontWeight: "400" as const, color: marketColors.muted },
-  price: { fontSize: 16, fontWeight: "800" as const, letterSpacing: -0.3, fontVariant: ["tabular-nums"] as const },
+  price: { fontSize: 16, fontWeight: "800" as const, letterSpacing: -0.3, fontVariant: ["tabular-nums"] },
 };
 
 export const marketElevation = {
