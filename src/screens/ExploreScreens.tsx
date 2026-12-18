@@ -245,7 +245,7 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
   const heading = marketText(language,section==="news"?"News":section==="jobs"?"Job vacancies":section==="stocks"?"Business & Markets":section==="exchange"?"Exchange Rates":section==="weather"?"Weather":section==="map"?"Map & Location":section==="businesses"?"Businesses":"Malawi Market");
   const pill = (label:string, active:boolean, action:()=>void) => <Pressable key={label} onPress={action} style={[s.pill,{backgroundColor:surface,borderColor:line},active&&{backgroundColor:topic.accent,borderColor:topic.accent}]}><Text style={[s.pillText,{color:active?"#fff":muted}]}>{label}</Text></Pressable>;
   const notice = (text:string) => <View style={[s.notice,{backgroundColor:darkMode?topic.darkTint:topic.tint}]}><Text style={s.noticeText}>DATA STATUS · {text}</Text></View>;
-  const friendlyLoadError = /Edge Function returned a non-2xx status code/i.test(loadError) ? "Couldn’t refresh live updates right now." : loadError;
+  const friendlyLoadError = loadError ? "Live updates couldn’t refresh right now." : "";
   return <ScrollView showsVerticalScrollIndicator={false} style={[s.root,{backgroundColor:page}]} contentContainerStyle={s.content}>
     {section!=="hub" && <Pressable onPress={()=>go(section==="stocks"||section==="exchange"?"news":"hub")} style={s.back}><Text style={[s.backText,{color:topic.accent}]}>‹  {section==="stocks"||section==="exchange"?"News":marketText(language,"Explore")}</Text></Pressable>}
     <Text style={[s.title,{color:topic.accent}]}>{heading}</Text>
