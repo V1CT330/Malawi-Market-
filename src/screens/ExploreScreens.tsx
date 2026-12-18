@@ -75,17 +75,17 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
   const darkMode=theme==="dark";
   const topicPalette:Record<Section,{accent:string;tint:string;darkTint:string;label:string}>={
     hub:{accent:accentColor,tint:"#fff1e5",darkTint:"#39271d",label:"Discover"},
-    news:{accent:"#2563EB",tint:"#EFF6FF",darkTint:"#172b4d",label:"News"},
-    jobs:{accent:"#B45309",tint:"#FEF3C7",darkTint:"#3c2c17",label:"Careers"},
+    news:{accent:"#4F46E5",tint:"#EEF2FF",darkTint:"#25245A",label:"News"},
+    jobs:{accent:"#F59E0B",tint:"#FFFBEB",darkTint:"#493515",label:"Careers"},
     stocks:{accent:"#0F766E",tint:"#CCFBF1",darkTint:"#123b39",label:"Markets"},
     exchange:{accent:"#0F766E",tint:"#CCFBF1",darkTint:"#123b39",label:"Exchange Rates"},
     weather:{accent:"#0284C7",tint:"#E0F2FE",darkTint:"#12364b",label:"Weather"},
-    map:{accent:"#7C3AED",tint:"#EDE9FE",darkTint:"#30214d",label:"Places"},
-    businesses:{accent:"#15803D",tint:"#DCFCE7",darkTint:"#183b29",label:"Business"},
+    map:{accent:"#10B981",tint:"#ECFDF5",darkTint:"#123B32",label:"Places"},
+    businesses:{accent:"#F97316",tint:"#FFF7ED",darkTint:"#4A2B1A",label:"Business"},
   };
   const topic=topicPalette[section];
   const surface=darkMode?"#1F2937":"#FFFFFF";
-  const page=darkMode?"#111827":"#F9FAFB";
+  const page=darkMode?"#111827":"#F6F7F9";
   const ink=darkMode?"#F9FAFB":"#111827";
   const muted=darkMode?"#CBD5E1":"#4B5563";
   const line=darkMode?"#374151":"#E5E7EB";
@@ -271,9 +271,9 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
       </View>
       <Text style={[s.subheading,{marginTop:24}]}>LOCAL SERVICES</Text>
       <View style={s.serviceGrid}>
-      <Pressable style={[s.menuCard,s.serviceCard,{backgroundColor:surface,borderColor:line}]} onPress={()=>go("businesses")}><View style={[s.menuIcon,s.serviceMenuIcon,{backgroundColor:darkMode?"#26334A":"#EAF2FF"}]}><MarketIcon name="store" size={23} color="#2563EB"/></View><View style={{flex:1}}><Text style={[s.menuTitle,{color:ink}]}>Businesses</Text><Text style={[s.menuDesc,{color:muted}]}>Discover active marketplace stores</Text></View><Text style={[s.arrow,s.serviceArrow,{color:"#2563EB"}]}>›</Text></Pressable>
+      <Pressable style={[s.menuCard,s.serviceCard,{backgroundColor:surface,borderColor:line}]} onPress={()=>go("businesses")}><View style={[s.menuIcon,s.serviceMenuIcon,{backgroundColor:darkMode?"#4A2B1A":"#FFF7ED"}]}><MarketIcon name="store" size={23} color="#F97316"/></View><View style={{flex:1}}><Text style={[s.menuTitle,{color:ink}]}>Businesses</Text><Text style={[s.menuDesc,{color:muted}]}>Discover active marketplace stores</Text></View><Text style={[s.arrow,s.serviceArrow,{color:"#F97316"}]}>›</Text></Pressable>
       <Pressable style={[s.menuCard,s.serviceCard,{backgroundColor:surface,borderColor:line}]} onPress={()=>go("weather")}><View style={[s.menuIcon,s.serviceMenuIcon,{backgroundColor:darkMode?"#1F3A2C":"#E9F8EF"}]}><MarketIcon name="weather" size={23} color="#16A34A"/></View><View style={{flex:1}}><Text style={[s.menuTitle,{color:ink}]}>Weather</Text><Text style={[s.menuDesc,{color:muted}]}>Current conditions at your device location</Text></View><Text style={[s.arrow,s.serviceArrow,{color:"#16A34A"}]}>›</Text></Pressable>
-      <Pressable style={[s.menuCard,s.serviceCard,{backgroundColor:surface,borderColor:line}]} onPress={()=>go("map")}><View style={[s.menuIcon,s.serviceMenuIcon,{backgroundColor:darkMode?"#34284A":"#F3E8FF"}]}><MarketIcon name="map" size={23} color="#7C3AED"/></View><View style={{flex:1}}><Text style={[s.menuTitle,{color:ink}]}>Map & Location</Text><Text style={[s.menuDesc,{color:muted}]}>Find places and view a map of Malawi</Text></View><Text style={[s.arrow,s.serviceArrow,{color:"#7C3AED"}]}>›</Text></Pressable>
+      <Pressable style={[s.menuCard,s.serviceCard,{backgroundColor:surface,borderColor:line}]} onPress={()=>go("map")}><View style={[s.menuIcon,s.serviceMenuIcon,{backgroundColor:darkMode?"#123B32":"#ECFDF5"}]}><MarketIcon name="map" size={23} color="#10B981"/></View><View style={{flex:1}}><Text style={[s.menuTitle,{color:ink}]}>Map & Location</Text><Text style={[s.menuDesc,{color:muted}]}>Find places and view a map of Malawi</Text></View><Text style={[s.arrow,s.serviceArrow,{color:"#10B981"}]}>›</Text></Pressable>
       </View>
     </> : null}
     {section==="businesses" ? <>
@@ -511,7 +511,7 @@ export function ExploreScreens({language,theme="light",accentColor="#3B82F6",onH
 }
 
 const s=StyleSheet.create({
- root:{flex:1,backgroundColor:"#F9FAFB"},content:{padding:16,paddingBottom:140},serviceGrid:{flexDirection:"column",gap:10},serviceCard:{width:"100%",minHeight:82,flexDirection:"row",alignItems:"center",justifyContent:"flex-start",padding:14,marginTop:0,borderRadius:14,elevation:1,shadowColor:"#172033",shadowOpacity:0.045,shadowRadius:7,shadowOffset:{width:0,height:2}},back:{paddingVertical:8},backText:{color:orange,fontWeight:"800",fontSize:14},
+ root:{flex:1,backgroundColor:"#F6F7F9"},content:{padding:16,paddingBottom:140},serviceGrid:{flexDirection:"column",gap:10},serviceCard:{width:"100%",minHeight:82,flexDirection:"row",alignItems:"center",justifyContent:"flex-start",padding:14,marginTop:0,borderRadius:14,elevation:1,shadowColor:"#172033",shadowOpacity:0.045,shadowRadius:7,shadowOffset:{width:0,height:2}},back:{paddingVertical:8},backText:{color:orange,fontWeight:"800",fontSize:14},
  title:{fontSize:24,fontWeight:"700",color:"#111827",marginTop:8,letterSpacing:-.55},subtitle:{fontSize:13,color:"#667085",lineHeight:20,marginTop:6,marginBottom:17},
  newsMasthead:{borderRadius:4,padding:19,marginTop:12,marginBottom:4},newsLeadImage:{width:"100%",height:176,borderRadius:3,marginBottom:13},newsArticleImage:{width:"100%",height:164,borderRadius:9,marginBottom:10},newsMastheadEyebrow:{fontSize:12,fontWeight:"900",letterSpacing:1.4,color:"#B9D0F1"},newsMastheadTitle:{fontSize:27,lineHeight:33,fontWeight:"900",color:"#FFFFFF",letterSpacing:-.8,marginTop:14,maxWidth:310},newsMastheadCopy:{fontSize:12,lineHeight:18,color:"#D6E1F0",marginTop:8},
  businessMarketsPanel:{borderWidth:1,borderRadius:14,padding:13,marginTop:14},businessMarketsHeading:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},businessMarketsTitle:{fontSize:17,fontWeight:"900"},businessMarketsLabel:{fontSize:12,fontWeight:"900",letterSpacing:1,color:"#0F766E"},businessMarketsActions:{flexDirection:"row",gap:9,marginTop:12},businessMarketAction:{flex:1,minWidth:0,borderWidth:1,borderRadius:11,padding:11},businessMarketEyebrow:{fontSize:12,fontWeight:"900",letterSpacing:1,color:"#0F766E"},businessMarketName:{fontSize:13,fontWeight:"900",marginTop:5},businessMarketLink:{fontSize:12,fontWeight:"900",letterSpacing:.4,color:"#0F766E",marginTop:10},
