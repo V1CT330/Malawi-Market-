@@ -317,6 +317,8 @@ export default function App() {
   const cartProducts = Array.from(new Set(cart)).map(id => ({ product: products.find(p => p.id === id), quantity: cart.filter(x => x === id).length })).filter((x): x is { product: Product; quantity: number } => Boolean(x.product));
   const cartTotal = cartProducts.reduce((sum, item) => sum + Number(item.product.price_mwk) * item.quantity, 0);
   const savedProducts = products.filter(p => saved.includes(p.id));
+  const flashProducts = products.filter(p => p.is_featured && !p.demo).slice(0, 8);
+  const recommendedProducts = products.filter(p => !p.demo).slice(0, 8);
   const selectedImages = [...(selected?.images??[])].sort((left,right)=>Number(left.sort_order)-Number(right.sort_order));
   const shortcuts: [string, string, () => void][] = [
     ["categories", "All categories", () => { setCategory("all"); setTab("Search"); }],
@@ -416,35 +418,20 @@ export default function App() {
         </View>
       </View> : null}
       {tab === "Home" ? <>
-        <View style={[s.homeTop,{backgroundColor:darkMode?"#191d25":"#fffaf5"}]}>
-          <View style={s.homeBrandRow}>
-            <View style={s.homeLogoWrap}><View style={s.homeLogoGlow}/><Image source={require("./assets/logo.png")} style={s.homeLogo} resizeMode="contain" /></View>
+        <View style={s.referenceHeader}>
+          <View style={s.referenceHeaderTop}>
+            <Pressable style={s.deliveryLocation} onPress={() => setTab("Account")}>
+              <MarketIcon name="map" size={21} color="#FFFFFF"/>
+              <View style={{flex:1}}><Text style={s.deliveryEyebrow}>Deliver to</Text><Text numberOfLines={1} style={s.deliveryCity}>{homeLocation || "Malawi"}  ⌄</Text></View>
+            </Pressable>
             <View style={s.homeActions}>
-              <IconButton accessibilityLabel={unreadNotifications ? `${unreadNotifications} unread notifications` : "Notifications"} onPress={() => setTab("Account")} style={s.homeAction}>
-                <View><MarketIcon name="notifications" size={22} color={darkMode?"#f3f4f6":"#34241b"} />{unreadNotifications > 0 ? <View style={s.notificationDot} /> : null}</View>
-              </IconButton>
-              <IconButton accessibilityLabel="Open shopping cart" onPress={() => setTab("Cart")} style={[s.homeAction,s.homeAvatar]}>
-                <View><MarketIcon name="cart" size={22} color={darkMode?"#f3f4f6":"#34241b"} />{cart.length > 0 ? <Text style={s.cartCount}>{cart.length > 99 ? "99+" : cart.length}</Text> : null}</View>
-              </IconButton>
+              <IconButton accessibilityLabel={unreadNotifications ? `${unreadNotifications} unread notifications` : "Notifications"} onPress={() => setTab("Account")} style={s.referenceHeaderAction}><View><MarketIcon name="notifications" size={23} color="#FFFFFF"/>{unreadNotifications > 0 ? <View style={s.notificationDot}/> : null}</View></IconButton>
+              <IconButton accessibilityLabel="Open account" onPress={() => {setAccountInitialScreen("menu");setTab("Account");}} style={s.referenceAvatar}><MarketIcon name="account" size={23} color="#F26B1D"/></IconButton>
             </View>
           </View>
-          <Text numberOfLines={1} style={[s.homeGreeting,{color:darkMode?"#f3f4f6":"#342018"}]}>Hello, {homeName==="there"?"there":homeName.trim().split(/\s+/).map(part=>part.charAt(0).toUpperCase()+part.slice(1).toLowerCase()).join(" ")} 👋</Text>
-          <View style={s.homeWelcomeRow}><Text style={[s.homeWelcome,{color:darkMode?"#CBD5E1":"#4B5563"}]}>What would you like to shop today?</Text>{homeLocation ? <View style={s.locationPill}><MarketIcon name="map" size={13} color="#F97316"/><Text numberOfLines={1} style={s.locationPillText}>{homeLocation}</Text></View> : null}</View>
-          <View style={[s.homeSearch,{backgroundColor:palette.surface,borderColor:palette.border}]}>
-            <MarketIcon name="search" size={21} color="#858585" />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={() => setTab("Search")}
-              returnKeyType="search"
-              placeholder="Search phones, groceries, fashion..."
-              placeholderTextColor="#858585"
-              style={[s.homeSearchInput,{color:palette.text}]}
-            />
-            <Pressable accessibilityRole="button" accessibilityLabel="Browse categories and filters" onPress={() => {setQrProduct(null);setTab("QR");}} style={s.homeFilter}>
-              <MarketIcon name="qr" size={20} color="#F97316" />
-            </Pressable>
-          </View>
+          <View style={s.referenceBrandRow}><Image source={require("./assets/logo.png")} style={s.referenceLogo} resizeMode="contain"/><Text style={s.referenceBrand}>Malawi Market</Text></View>
+          <Text style={s.referenceTagline}>Shop Local. Live Better.</Text>
+          <View style={s.referenceSearch}><MarketIcon name="search" size={21} color="#858585"/><TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>setTab("Search")} returnKeyType="search" placeholder="Search phones, fashion, food & more..." placeholderTextColor="#858585" style={s.referenceSearchInput}/><Pressable accessibilityRole="button" accessibilityLabel="Open product filters" onPress={()=>{setTab("Search");setFiltersExpanded(true);}} style={s.referenceFilter}><MarketIcon name="sliders" size={21} color="#FFFFFF"/></Pressable></View>
         </View>
         <View style={s.promoCarousel}>
           <ScrollView showsVerticalScrollIndicator={false} ref={promoScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
@@ -463,31 +450,18 @@ export default function App() {
           <View style={s.promoDots}>{promoSlides.map((slide,index)=><Pressable key={slide.id} accessibilityRole="button" accessibilityLabel={"Show promotion "+(index+1)} onPress={()=>{setPromoIndex(index);promoScrollRef.current?.scrollTo({x:index*promoPageWidth,animated:true});}} style={[s.promoDot,index===promoIndex&&s.promoDotActive]}/>)}</View>
         </View>
         {adPlacement("homepage")}
-        <View style={s.quickAccessRow}>{shortcuts.map(([icon,label,action])=><Pressable key={label} accessibilityRole="button" onPress={action} style={s.quickAccessItem}><View style={s.quickAccessIcon}><MarketIcon name={icon} size={21} color="#F97316"/></View><Text numberOfLines={2} style={s.quickAccessLabel}>{label==="All categories"?"Categories":label}</Text></Pressable>)}</View>
       </> : null}
       {tab === "Home" ? <>
-        <View style={s.sectionHead}><Text style={[s.sectionTitle,{color:palette.text}]}>Shop by category</Text><Pressable onPress={()=>setTab("Search")}><Text style={s.viewAll}>See all  ›</Text></Pressable></View>
-        <View style={{position:"relative"}}><ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRow}>
-          {[{id:"all",name:"All products",slug:"all",icon:"all-products"},...categories].map(c =>
-            <Pressable key={c.id} onPress={() => {setCategory(c.slug);setTab("Search");}} style={[s.categoryTile,{backgroundColor:palette.surface,borderColor:palette.border},category===c.slug&&{borderColor:palette.accent,backgroundColor:palette.accent}]}>
-              <View style={[s.categoryIcon,{backgroundColor:darkMode?"#39271d":"#fff0e5"},category===c.slug&&{backgroundColor:"rgba(255,255,255,0.2)"}]}><MarketIcon name={c.slug} size={22} color={category===c.slug?"#ffffff":palette.energy} /></View>
-              <Text numberOfLines={2} style={[s.categoryText,{color:palette.text},category===c.slug&&s.categoryTextActive]}>{c.name}</Text>
-            </Pressable>)}
-        </ScrollView>
-        <Svg pointerEvents="none" width={24} height="100%" viewBox="0 0 24 100" style={{position:"absolute",right:0,top:0}}><Defs><LinearGradient id="categoryEdgeFade" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={darkMode?"#1F2937":"#FFFFFF"} stopOpacity="0"/><Stop offset="1" stopColor={darkMode?"#1F2937":"#FFFFFF"} stopOpacity="0.96"/></LinearGradient></Defs><Rect width="24" height="100" fill="url(#categoryEdgeFade)"/></Svg>
-        </View>
-  
+        <View style={s.sectionHead}><Text style={[s.sectionTitle,{color:palette.text}]}>Shop by Category</Text><Pressable onPress={()=>setTab("Search")}><Text style={s.viewAll}>See All  ›</Text></Pressable></View>
+        <View style={s.categoryGrid}>{[{id:"all",name:"All",slug:"all-products"},...categories].slice(0,8).map(item=><Pressable key={item.id} accessibilityRole="button" onPress={()=>{setCategory(item.slug);setTab("Search");}} style={s.categoryGridItem}><View style={s.categoryGridIcon}><MarketIcon name={item.slug} size={27} color="#F26B1D"/></View><Text numberOfLines={1} style={s.categoryGridLabel}>{item.name.split(/\s+/)[0]}</Text></Pressable>)}</View>
+        <View style={s.sectionHead}><View style={{flexDirection:"row",alignItems:"center",gap:7}}><MarketIcon name="featured" size={19} color="#F26B1D"/><Text style={[s.sectionTitle,{color:palette.text}]}>Flash Deals</Text></View><Text style={s.flashTimer}>◷ Ends soon</Text><Pressable onPress={()=>{setSortBy("relevance");setTab("Search");}}><Text style={s.viewAll}>See All  ›</Text></Pressable></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.flashRow}>{(flashProducts.length?flashProducts:products.slice(0,6)).map(item=>{const image=productImage(item);const discount=item.compare_at_price_mwk&&item.compare_at_price_mwk>item.price_mwk?Math.round((1-item.price_mwk/item.compare_at_price_mwk)*100):null;return <Pressable key={item.id} style={s.flashCard} onPress={()=>{setSelectedImageIndex(0);setSelected(item);}}><View style={s.flashImageWrap}>{image?<Image source={{uri:image}} style={s.flashImage} resizeMode="cover"/>:<View style={[s.flashImage,s.imagePlaceholder]}/ >}{discount?<Text style={s.flashDiscount}>-{discount}%</Text>:null}<Pressable style={s.flashHeart} onPress={event=>{event.stopPropagation();toggleSaved(item.id);}}><MarketIcon name="wishlist" size={18} color={saved.includes(item.id)?"#EF4444":"#6B7280"} filled={saved.includes(item.id)}/></Pressable></View><Text numberOfLines={1} style={s.flashName}>{item.title}</Text><Text numberOfLines={1} style={s.flashPrice}>{money(item.price_mwk)}</Text></Pressable>;})}</ScrollView>
+        <View style={s.sectionHead}><Text style={[s.sectionTitle,{color:palette.text}]}>Recommended for You</Text><Pressable onPress={()=>setTab("Search")}><Text style={s.viewAll}>See All  ›</Text></Pressable></View>
+        <View style={s.recommendedList}>{recommendedProducts.map(item=>{const image=productImage(item);return <Pressable key={item.id} style={s.recommendedRow} onPress={()=>{setSelectedImageIndex(0);setSelected(item);}}>{image?<Image source={{uri:image}} style={s.recommendedImage} resizeMode="cover"/>:<View style={[s.recommendedImage,s.imagePlaceholder]}/>}<View style={s.recommendedCopy}><Text numberOfLines={1} style={s.recommendedName}>{item.title}</Text><Text numberOfLines={1} style={s.recommendedMeta}>{item.category?.name||"Local seller"}</Text><Text style={s.recommendedPrice}>{money(item.price_mwk)}</Text></View><Pressable style={s.recommendedHeart} onPress={event=>{event.stopPropagation();toggleSaved(item.id);}}><MarketIcon name="wishlist" size={19} color={saved.includes(item.id)?"#EF4444":"#777777"} filled={saved.includes(item.id)}/></Pressable><Pressable style={s.recommendedAdd} onPress={event=>{event.stopPropagation();addToCart(item.id);}}><Text style={s.recommendedAddText}>Add  +</Text></Pressable></Pressable>;})}</View>
       </> : null}
-      <View style={s.sectionHead}><Text style={s.sectionTitle}>{marketText(language,tab === "Search" ? "Find products" : query ? "Search results" : "Recommended for you")}</Text><Text style={s.viewAll}>{filtered.length} items</Text></View>
+      {tab === "Search" ? <View style={s.sectionHead}><Text style={s.sectionTitle}>{marketText(language,"Find products")}</Text><Text style={s.viewAll}>{filtered.length} items</Text></View> : null}
       {tab === "Search" ? <>
-        <View style={[s.filterPanel,{backgroundColor:palette.surface,borderColor:palette.border}]}>
-          <Pressable accessibilityRole="button" onPress={()=>setFiltersExpanded(true)} style={s.filterTrigger}>
-            <MarketIcon name="sliders" size={18} color={palette.accent}/>
-            <Text style={[s.filterTriggerText,{color:palette.text}]}>Filters & sort</Text>
-            <Text style={[s.filterTriggerMeta,{color:palette.muted}]}>{filtered.length} results</Text>
-            <Text style={{color:palette.accent,fontWeight:"900"}}>⌄</Text>
-          </Pressable>
-        </View>
+        <View style={s.compactFilterRow}>{[["Sort ▾","sort"],["Condition ▾","condition"],["Price ▾","price"]].map(([label,key])=><Pressable key={key} style={s.compactFilterChip} onPress={()=>setFiltersExpanded(true)}><Text style={s.compactFilterText}>{label}</Text></Pressable>)}</View>
         <Modal visible={filtersExpanded} transparent animationType="slide" onRequestClose={()=>setFiltersExpanded(false)}>
           <View style={s.filterModalOverlay}>
             <Pressable style={s.filterBackdrop} onPress={()=>setFiltersExpanded(false)}/>
@@ -515,9 +489,7 @@ export default function App() {
           </View>
         </Modal>
       </> : null}
-      {loading ? <MarketSkeleton variant={tab === "Home" ? "home" : "grid"} />
-        : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}} />
-        : emptyCatalogue}
+      {tab === "Search" ? (loading ? <MarketSkeleton variant="grid"/> : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> : emptyCatalogue) : loading ? <MarketSkeleton variant="home"/> : null}
     </ScrollView>
     : tab === "Cart" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Your cart")}</Text>
@@ -554,7 +526,7 @@ export default function App() {
 
 const s = StyleSheet.create({
  searchPageHeader:{paddingHorizontal:16,paddingTop:14,paddingBottom:10,borderBottomWidth:1},searchPageTitle:{fontSize:22,fontWeight:"900",letterSpacing:-.5},searchClear:{paddingHorizontal:8,paddingVertical:4},
- safe:{flex:1,backgroundColor:"#ffffff"},topStrip:{backgroundColor:"#f36f21",paddingVertical:6,alignItems:"center"},stripText:{color:"#fff",fontSize:9,fontWeight:"800",letterSpacing:1},
+ safe:{flex:1,backgroundColor:"#F9F9F9"},topStrip:{backgroundColor:"#f36f21",paddingVertical:6,alignItems:"center"},stripText:{color:"#fff",fontSize:9,fontWeight:"800",letterSpacing:1},
  header:{height:62,paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between",backgroundColor:"#fff"},brand:{fontSize:23,fontWeight:"700",color:"#202124",letterSpacing:-.8},tagline:{fontSize:11,color:"#4b5563",marginTop:0},
  cartIcon:{padding:10},cartCount:{position:"absolute",right:0,top:0,backgroundColor:"#ef7b25",color:"#fff",fontSize:10,fontWeight:"bold",borderRadius:10,minWidth:18,textAlign:"center",overflow:"hidden"},
  search:{height:50,borderRadius:14,backgroundColor:"#f5f5f7",borderWidth:1,borderColor:"#f0f0f2",paddingLeft:14,paddingRight:5,flexDirection:"row",alignItems:"center",gap:10,marginTop:12},searchInput:{flex:1,fontSize:14,color:"#252a31",paddingVertical:0},
@@ -584,4 +556,5 @@ const s = StyleSheet.create({
  marketHeader:{backgroundColor:"#ffffff",paddingHorizontal:20,paddingTop:8,paddingBottom:16,borderBottomWidth:1,borderBottomColor:"#d9dde3"},marketHeaderTop:{height:56,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},marketEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1.5,color:"#4b5563",marginBottom:2},headerAction:{width:46,height:46,borderRadius:16,backgroundColor:"#fff5ed",borderWidth:1,borderColor:"#ffeadb",alignItems:"center",justifyContent:"center"},searchGlyph:{fontSize:22,color:"#666",width:22,textAlign:"center"},searchAction:{backgroundColor:"#ef7628",paddingHorizontal:17,paddingVertical:11,borderRadius:12},searchActionText:{color:"#fff",fontSize:13,fontWeight:"900"},locationLine:{flexDirection:"row",justifyContent:"space-between",marginTop:10,paddingHorizontal:2},locationText:{fontSize:10,color:"#4b5563",fontWeight:"700"},promoCarousel:{marginTop:13},promoBanner:{minHeight:150,borderRadius:18,paddingHorizontal:14,paddingVertical:10,flexDirection:"row",overflow:"hidden",justifyContent:"space-between",alignItems:"center"},promoCopy:{flex:1,paddingRight:5,zIndex:2},promoVisual:{width:"36%",height:136,alignItems:"center",justifyContent:"center",position:"relative"},promoVisualHalo:{position:"absolute",width:122,height:122,borderRadius:61,backgroundColor:"rgba(255,255,255,0.18)"},promoProductImage:{width:104,height:118,borderRadius:14,borderWidth:3,borderColor:"rgba(255,255,255,0.85)",transform:[{rotate:"5deg"}]},promoProductTag:{position:"absolute",bottom:1,right:-2,backgroundColor:"#FFFFFF",paddingHorizontal:9,paddingVertical:6,borderRadius:9,elevation:3},promoProductTagText:{fontSize:11,color:"#202938",fontWeight:"900",letterSpacing:.6},promoDots:{flexDirection:"row",justifyContent:"center",alignItems:"center",gap:7,marginTop:10},promoDot:{width:7,height:7,borderRadius:4,backgroundColor:"#D5D9E0"},promoDotActive:{width:22,backgroundColor:"#155EEF"},heroOrbLarge:{position:"absolute",width:230,height:230,borderRadius:115,right:-65,top:-95,backgroundColor:"#d95f18",borderWidth:1,borderColor:"#ffad76"},heroOrbSmall:{position:"absolute",width:145,height:145,borderRadius:73,right:12,bottom:-92,backgroundColor:"#e66b20",borderWidth:1,borderColor:"#ffad76"},promoKicker:{fontSize:12,color:"#ffffff",fontWeight:"900",letterSpacing:1.2},promoTitle:{fontSize:21,lineHeight:25,fontWeight:"900",color:"#ffffff",marginTop:9,maxWidth:230,letterSpacing:-.7},promoSub:{fontSize:13,lineHeight:18,color:"#ffffff",marginTop:7,maxWidth:230},promoButton:{alignSelf:"flex-start",backgroundColor:"#111827",paddingHorizontal:14,paddingVertical:8,borderRadius:18,marginTop:10,minHeight:38,justifyContent:"center"},promoButtonText:{color:"#FFFFFF",fontSize:12,fontWeight:"800",letterSpacing:.1},shortcutRow:{flexDirection:"row",justifyContent:"space-around",backgroundColor:"#fff",marginTop:14,paddingVertical:15,borderRadius:15,marginHorizontal:16,borderWidth:1,borderColor:"#d9dde3",elevation:0,shadowColor:"#182b45",shadowOpacity:0,shadowRadius:0,shadowOffset:{width:0,height:0}},shortcut:{alignItems:"center",flex:1},shortcutIcon:{width:45,height:45,borderRadius:14,backgroundColor:"#fff2e9",alignItems:"center",justifyContent:"center"},shortcutGlyph:{fontSize:23,color:"#ed6b1b",fontWeight:"800"},shortcutLabel:{fontSize:12,color:"#3c424a",fontWeight:"700",marginTop:7},sectionHint:{fontSize:13,color:"#687386",marginTop:4},featuredRow:{paddingHorizontal:12,gap:10},featuredCard:{width:164,backgroundColor:"#fff",borderRadius:18,padding:10,borderWidth:1,borderColor:"#d9dde3",elevation:2,shadowColor:"#252a31",shadowOpacity:0.055,shadowRadius:10,shadowOffset:{width:0,height:4}},featuredImage:{width:"100%",height:144,backgroundColor:"#f3f4f6",borderRadius:12},featuredName:{fontSize:13,color:"#343a42",fontWeight:"700",lineHeight:18,marginTop:8,minHeight:36},featuredPrice:{fontSize:16,color:"#222831",fontWeight:"900",marginTop:5},featuredSeller:{fontSize:12,color:"#16845b",fontWeight:"700",marginTop:4},
 
  brandLockup:{flexDirection:"row",alignItems:"center",gap:9},brandLogo:{width:49,height:49,borderRadius:12},
+  referenceHeader:{paddingHorizontal:16,paddingTop:12,paddingBottom:17,backgroundColor:"#F26B1D",borderBottomLeftRadius:25,borderBottomRightRadius:25,overflow:"hidden"},referenceHeaderTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",minHeight:48},deliveryLocation:{flexDirection:"row",alignItems:"center",gap:9,flex:1},deliveryEyebrow:{fontSize:11,color:"rgba(255,255,255,0.78)",fontWeight:"500"},deliveryCity:{fontSize:15,color:"#FFFFFF",fontWeight:"800",marginTop:1},referenceHeaderAction:{width:38,height:40,alignItems:"center",justifyContent:"center"},referenceAvatar:{width:40,height:40,borderRadius:20,backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"center",marginLeft:5},referenceBrandRow:{flexDirection:"row",alignItems:"center",marginTop:8,gap:5},referenceLogo:{width:38,height:38},referenceBrand:{fontSize:31,lineHeight:38,fontWeight:"900",letterSpacing:-1,color:"#FFFFFF"},referenceTagline:{fontSize:13,color:"rgba(255,255,255,0.92)",fontWeight:"600",marginBottom:13},referenceSearch:{height:53,backgroundColor:"#FFFFFF",borderRadius:16,paddingLeft:13,paddingRight:6,flexDirection:"row",alignItems:"center",gap:9,elevation:2},referenceSearchInput:{flex:1,fontSize:13,color:"#252a31",paddingVertical:0},referenceFilter:{width:43,height:43,borderRadius:12,backgroundColor:"#F26B1D",alignItems:"center",justifyContent:"center"},categoryGrid:{flexDirection:"row",flexWrap:"wrap",paddingHorizontal:13,rowGap:12,marginTop:0},categoryGridItem:{width:"25%",alignItems:"center",justifyContent:"center",gap:5},categoryGridIcon:{width:61,height:61,borderRadius:18,backgroundColor:"#FFF0E5",alignItems:"center",justifyContent:"center"},categoryGridLabel:{fontSize:12,fontWeight:"700",color:"#292929"},flashTimer:{fontSize:10,fontWeight:"800",color:"#FFFFFF",backgroundColor:"#F26B1D",paddingHorizontal:8,paddingVertical:5,borderRadius:12,overflow:"hidden",marginRight:"auto"},flashRow:{paddingHorizontal:14,gap:10,paddingBottom:3},flashCard:{width:145,backgroundColor:"#FFFFFF",borderRadius:13,borderWidth:1,borderColor:"#EEEEEE",padding:7},flashImageWrap:{position:"relative"},flashImage:{width:"100%",aspectRatio:1,borderRadius:9,backgroundColor:"#F3F3F3"},flashDiscount:{position:"absolute",left:4,top:4,backgroundColor:"#E84B3C",color:"#FFFFFF",fontSize:10,fontWeight:"900",paddingHorizontal:6,paddingVertical:3,borderRadius:8,overflow:"hidden"},flashHeart:{position:"absolute",right:3,top:3,width:29,height:29,borderRadius:15,backgroundColor:"rgba(255,255,255,0.94)",alignItems:"center",justifyContent:"center"},flashName:{fontSize:12,fontWeight:"700",color:"#292929",marginTop:7},flashPrice:{fontSize:14,fontWeight:"900",color:"#F26B1D",marginTop:4},recommendedList:{paddingHorizontal:14,gap:8},recommendedRow:{minHeight:91,backgroundColor:"#FFFFFF",borderRadius:13,borderWidth:1,borderColor:"#EEEEEE",padding:7,flexDirection:"row",alignItems:"center",gap:9},recommendedImage:{width:76,height:76,borderRadius:9,backgroundColor:"#F2F2F2"},recommendedCopy:{flex:1,minWidth:0},recommendedName:{fontSize:13,fontWeight:"800",color:"#252525"},recommendedMeta:{fontSize:10,color:"#777777",marginTop:3},recommendedPrice:{fontSize:14,fontWeight:"900",color:"#F26B1D",marginTop:4},recommendedHeart:{padding:5},recommendedAdd:{backgroundColor:"#F26B1D",borderRadius:18,paddingHorizontal:12,paddingVertical:9},recommendedAddText:{fontSize:11,fontWeight:"900",color:"#FFFFFF"},compactFilterRow:{flexDirection:"row",gap:8,paddingHorizontal:14,paddingTop:9,paddingBottom:5},compactFilterChip:{borderWidth:1,borderColor:"#EEEEEE",backgroundColor:"#FFFFFF",borderRadius:18,paddingHorizontal:13,paddingVertical:9},compactFilterText:{fontSize:12,fontWeight:"700",color:"#444444"},
 });
