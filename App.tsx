@@ -42,7 +42,12 @@ const productImage = (p: Product) =>
   p.images?.find(x => x.is_primary)?.image_url ??
   [...(p.images ?? [])].sort((a,b) => a.sort_order-b.sort_order)[0]?.image_url;
 
-const mockProductImage = (p: Product) => {
+const optimizeMarketImage = (url: string | undefined, lowData: boolean) => {
+  if (!url || !lowData || !url.includes("images.unsplash.com")) return url;
+  return url.replace(/([?&])w=\\d+/, "$1w=420").replace(/([?&])q=\\d+/, "$1q=55");
+};
+
+const mockProductImage = (p: Product, lowData = false) => {
   const text = `${p.title} ${p.category?.slug ?? ""} ${p.category?.name ?? ""}`.toLowerCase();
   const photo = /iphone|phone|mobile|electronic|tech/.test(text) ? "photo-1592899677977-9c10ca588bbd"
     : /handbag|bag/.test(text) ? "photo-1584917865442-de89df76afd3"
@@ -54,7 +59,7 @@ const mockProductImage = (p: Product) => {
     : /blender|kitchen/.test(text) ? "photo-1570222094114-d054a817e56b"
     : /watch/.test(text) ? "photo-1523275335684-37898b6baf30"
     : "photo-1523275335684-37898b6baf30";
-  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=82`;
+  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=${lowData ? 420 : 900}&q=${lowData ? 55 : 82}`;
 };
 
 const DEMO_PRODUCTS: Product[] = [
@@ -107,6 +112,7 @@ export default function App() {
   const [adCampaigns,setAdCampaigns]=useState<AdCampaign[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [dataSaver, setDataSaver] = useState(false);
   const [messageProductId, setMessageProductId] = useState<string | null>(null);
   const clearMessageProduct = useCallback(() => setMessageProductId(null), []);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -139,7 +145,7 @@ export default function App() {
     let active=true;
     AsyncStorage.getItem("@malawi-market/profile").then(raw=>{
       if(!active||!raw)return;
-      try{const saved=JSON.parse(raw);const theme=saved.theme==="dark"?"dark":"light";const accentColor=/^#[0-9a-fA-F]{6}$/.test(saved.accentColor)?saved.accentColor:"#F97316";setAppearance({theme,accentColor});setHomeLocation(typeof saved.location==="string"?saved.location.trim():"");}catch{}
+      try{const saved=JSON.parse(raw);const theme=saved.theme==="dark"?"dark":"light";const accentColor=/^#[0-9a-fA-F]{6}$/.test(saved.accentColor)?saved.accentColor:"#F97316";setAppearance({theme,accentColor});setHomeLocation(typeof saved.location==="string"?saved.location.trim():"");setDataSaver(saved.dataSaver===true);}catch{}
     }).catch(()=>{});
     return()=>{active=false;};
   }, []);
@@ -360,7 +366,7 @@ export default function App() {
   ];
 
   const productCard = ({ item, showAddToCart = true }: { item: Product; showAddToCart?: boolean }) => {
-    const image = productImage(item) || mockProductImage(item);
+    const image = optimizeMarketImage(productImage(item), dataSaver) || mockProductImage(item, dataSaver);
     return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => {setSelectedImageIndex(0);setSelectedQuantity(1);setSelected(item);}}>
       <View style={[s.imageWrap,{backgroundColor:darkMode?"#252b35":"#f3f4f6"}]}>
         {image ? <Image source={{uri:image}} style={s.productImage} resizeMode="cover" /> :
@@ -410,8 +416,8 @@ export default function App() {
     {checkout ? <CheckoutScreen items={cartProducts.map(({product,quantity})=>({id:product.id,title:product.title,price_mwk:product.price_mwk,quantity,demo:product.demo}))} onBack={()=>setCheckout(false)} onComplete={()=>{updateCart([]);setCheckout(false);setTab("Home");}} onOrderCreated={()=>{updateCart([]);}} />
     : selected ? <View style={{flex:1}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:120,paddingHorizontal:isTablet?18:0}}>
       <Pressable onPress={() => setSelected(null)} style={s.back}><Text style={s.backText}>‹  {marketText(language,"Back to shopping")}</Text></Pressable>
-      {selectedImages.length ? <View style={{position:"relative"}}><ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}} onMomentumScrollEnd={event=>setSelectedImageIndex(Math.round(event.nativeEvent.contentOffset.x/windowWidth))}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView><View style={s.imageCounter}><Text style={s.imageCounterText}>{Math.min(selectedImageIndex+1,selectedImages.length)} / {selectedImages.length}</Text></View></View> :
-        <Image source={{uri:mockProductImage(selected)}} style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover"/>}
+      {selectedImages.length ? <View style={{position:"relative"}}><ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}} onMomentumScrollEnd={event=>setSelectedImageIndex(Math.round(event.nativeEvent.contentOffset.x/windowWidth))}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:optimizeMarketImage(image.image_url, dataSaver) || image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView><View style={s.imageCounter}><Text style={s.imageCounterText}>{Math.min(selectedImageIndex+1,selectedImages.length)} / {selectedImages.length}</Text></View></View> :
+        <Image source={{uri:mockProductImage(selected, dataSaver)}} style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover"/>}
       <View style={{padding:18}}>
         <Text style={[s.detailTitle,{color:palette.text}]}>{selected.title}</Text>
         <Text style={[s.priceLarge,{color:palette.accent}]}>{money(selected.price_mwk)}</Text>
@@ -571,7 +577,7 @@ export default function App() {
     </ScrollView>
     : tab === "QR" ? <QRToolsScreen products={products.filter(item => !item.demo)} initialProduct={qrProduct && !qrProduct.demo ? qrProduct : null} onProductChange={product => setQrProduct(product ? products.find(item => item.id === product.id) ?? null : null)} onScan={handleQrScan} onBack={() => { setTab("Home"); setQrProduct(null); }} />
     : tab === "Messages" ? <MessagesScreen initialProductId={messageProductId} onInitialProductHandled={clearMessageProduct} />
-    : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} />}
+    : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} onDataSaverChange={setDataSaver} />}
     {!selected ? <Svg pointerEvents="none" width="100%" height={24} viewBox="0 0 100 24" preserveAspectRatio="none" style={{position:"absolute",left:0,right:0,bottom:Platform.OS==="android"?100:76,zIndex:1}}><Defs><LinearGradient id="bottomScrollFade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={darkMode?"#202124":"#FAF8F5"} stopOpacity="0"/><Stop offset="1" stopColor={darkMode?"#202124":"#FAF8F5"} stopOpacity="0.96"/></LinearGradient></Defs><Rect width="100" height="24" fill="url(#bottomScrollFade)"/></Svg> : null}
     {!selected ? nav : null}
     </View>
