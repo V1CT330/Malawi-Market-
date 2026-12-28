@@ -16,7 +16,7 @@ const icons = {
   "business-supplies": BriefcaseBusiness, seller: Store, orders: Package,
   notifications: Bell, "cloud-off": CloudOff, settings: Settings, admin: LayoutDashboard, drafts: FileText, store: Store, businesses: Building2, advertise: Megaphone, megaphone: Megaphone, business: Building2, "map-location": MapPin, sliders: SlidersHorizontal, package: Package,
   stocks: TrendingUp, news: Newspaper, jobs: Briefcase, weather: CloudSun, map: MapPin,
-  football: Trophy, filter: SlidersHorizontal, sort: TrendingUp, food: CookingPot, car: CarFront, jobs: Briefcase
+  football: Trophy, filter: SlidersHorizontal, sort: TrendingUp, food: CookingPot, car: CarFront
 };
 
 type Props = { name: string; size?: number; color?: string; filled?: boolean };
