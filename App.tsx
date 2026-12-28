@@ -213,7 +213,7 @@ export default function App() {
       setAdCampaigns((adResult.data??[]) as AdCampaign[]);
       const mergedCategories = new Map<string, Category>();
       ((categoryResult.data ?? []) as Category[]).forEach(item => mergedCategories.set(item.slug, item));
-      setCategories(Array.from(mergedCategories.values()));
+      setCategories(Array.from(mergedCategories.values()).length ? Array.from(mergedCategories.values()) : [{id:"demo-phones",name:"Phones",slug:"phones",icon:"smartphone"},{id:"demo-fashion",name:"Fashion",slug:"fashion",icon:"fashion"},{id:"demo-food",name:"Food",slug:"food",icon:"food"},{id:"demo-cars",name:"Cars",slug:"cars",icon:"car"},{id:"demo-jobs",name:"Jobs",slug:"jobs",icon:"jobs"}]);
       setProducts(productResult.error ? [] : (liveProducts.length ? liveProducts : DEMO_PRODUCTS));
       if (productResult.error) setLoadError(productResult.error.message);
       else if (categoryResult.error) setLoadError(categoryResult.error.message);
@@ -372,7 +372,7 @@ export default function App() {
         {item.compare_at_price_mwk ? <Text style={s.oldPrice}>{money(item.compare_at_price_mwk)}</Text> : null}
         <Text numberOfLines={1} style={[s.seller,{color:palette.muted}]}>{item.seller?.name ?? "Malawi Market seller"}{item.seller?.is_verified ? "  ✓ Verified" : ""}</Text>
         {(item.location || item.seller?.location) ? <Text numberOfLines={1} style={s.productLocation}>{item.location || item.seller?.location}</Text> : null}
-        {showAddToCart ? <Pressable disabled={item.stock_quantity<=0||!!item.demo} style={[s.addButton,{backgroundColor:item.stock_quantity<=0||item.demo?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Cart"&&cartView==="wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Cart"&&cartView==="wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable> : null}
+        {showAddToCart ? <Pressable disabled={item.stock_quantity<=0||!!item.demo} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Cart"&&cartView==="wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Cart"&&cartView==="wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable> : null}
       </View>
     </Pressable>;
   };
@@ -407,7 +407,7 @@ export default function App() {
     : selected ? <View style={{flex:1}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:120,paddingHorizontal:isTablet?18:0}}>
       <Pressable onPress={() => setSelected(null)} style={s.back}><Text style={s.backText}>‹  {marketText(language,"Back to shopping")}</Text></Pressable>
       {selectedImages.length ? <View style={{position:"relative"}}><ScrollView showsVerticalScrollIndicator={false} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{height:Math.min(440,Math.max(230,windowWidth*0.68))}} onMomentumScrollEnd={event=>setSelectedImageIndex(Math.round(event.nativeEvent.contentOffset.x/windowWidth))}>{selectedImages.map((image,index)=><Image key={image.image_url+index} source={{uri:image.image_url}} style={[s.detailImage,{width:windowWidth,height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover" />)}</ScrollView><View style={s.imageCounter}><Text style={s.imageCounterText}>{Math.min(selectedImageIndex+1,selectedImages.length)} / {selectedImages.length}</Text></View></View> :
-        <View style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))},s.imagePlaceholder]}><Text style={s.placeholderText}>No product image</Text></View>}
+        <Image source={{uri:mockProductImage(selected)}} style={[s.detailImage,{height:Math.min(440,Math.max(230,windowWidth*0.68))}]} resizeMode="cover"/>}
       <View style={{padding:18}}>
         <Text style={[s.detailTitle,{color:palette.text}]}>{selected.title}</Text>
         <Text style={[s.priceLarge,{color:palette.accent}]}>{money(selected.price_mwk)}</Text>
@@ -455,21 +455,20 @@ export default function App() {
       </View> : null}
       {tab === "Home" ? <>
         <View style={s.referenceHeader}>
-          <View style={s.referenceHeaderTop}>
-            <Pressable style={s.deliveryLocation} onPress={() => setTab("Account")}>
-              <MarketIcon name="map" size={21} color="#FFFFFF"/>
-              <View style={{flex:1}}><Text style={s.deliveryEyebrow}>Deliver to</Text><Text numberOfLines={1} style={s.deliveryCity}>{homeLocation || "Malawi"}  ⌄</Text></View>
-            </Pressable>
-            <View style={s.homeActions}>
-              <IconButton accessibilityLabel={unreadNotifications ? `${unreadNotifications} unread notifications` : "Notifications"} onPress={() => setTab("Account")} style={s.referenceHeaderAction}><View><MarketIcon name="notifications" size={23} color="#FFFFFF"/>{unreadNotifications > 0 ? <View style={s.notificationDot}/> : null}</View></IconButton>
-              <IconButton accessibilityLabel="Open account" onPress={() => {setAccountInitialScreen("menu");setTab("Account");}} style={s.referenceAvatar}><MarketIcon name="account" size={23} color="#F26B1D"/></IconButton>
-            </View>
+          <View style={s.referenceBrandRow}>
+            <Image source={require("./assets/logo.png")} style={s.referenceLogo} resizeMode="contain"/>
+            <Text style={s.referenceBrand}>Malawi Market</Text>
           </View>
-          <View style={s.referenceBrandRow}><Image source={require("./assets/logo.png")} style={s.referenceLogo} resizeMode="contain"/><Text style={s.referenceBrand}>Malawi Market</Text></View>
           <Text style={s.referenceTagline}>Let's Go Shopping</Text>
-          <View style={s.referenceSearch}><MarketIcon name="search" size={21} color="#858585"/><TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>setTab("Search")} returnKeyType="search" placeholder="Search products, shops, jobs..." placeholderTextColor="#858585" style={s.referenceSearchInput}/><Pressable accessibilityRole="button" accessibilityLabel={`Open cart, ${cart.length} items`} onPress={()=>{setCartView("cart");setTab("Cart");}} style={s.homeCartAction}><MarketIcon name="cart" size={21} color="#202124"/>{cart.length>0?<Text style={s.homeCartCount}>{cart.length}</Text>:null}</Pressable></View>
+          <View style={s.referenceSearch}>
+            <MarketIcon name="search" size={21} color="#858585"/>
+            <TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>setTab("Search")} returnKeyType="search" placeholder="Search products, shops, jobs..." placeholderTextColor="#858585" style={s.referenceSearchInput}/>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open cart, ${cart.length} items`} onPress={()=>{setCartView("cart");setTab("Cart");}} style={s.homeCartAction}>
+              <MarketIcon name="cart" size={21} color="#202124"/>{cart.length>0?<Text style={s.homeCartCount}>{cart.length}</Text>:null}
+            </Pressable>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.homeCategoryRow}>
-            {[{id:"all",name:"All",icon:"all-products"},...categories.slice(0,5).map(item=>({id:item.slug,name:item.name,icon:item.slug}))].map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected:category===item.id}} onPress={()=>{setCategory(item.id);if(item.id!=="all")setTab("Search");}} style={[s.homeCategoryPill,category===item.id&&s.homeCategoryPillActive]}><MarketIcon name={item.icon} size={17} color={category===item.id?"#FFFFFF":"#252525"}/><Text style={[s.homeCategoryText,category===item.id&&s.homeCategoryTextActive]}>{item.name.split(/\s+/)[0]}</Text></Pressable>)}
+            {[{id:"all",name:"All",icon:"all-products"},{id:"phones",name:"Phones",icon:"smartphone"},{id:"fashion",name:"Fashion",icon:"fashion"},{id:"food",name:"Food",icon:"food"},{id:"cars",name:"Cars",icon:"car"},{id:"jobs",name:"Jobs",icon:"jobs"}].map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected:category===item.id}} onPress={()=>{setCategory(item.id);if(item.id!=="all")setTab("Search");}} style={[s.homeCategoryPill,category===item.id&&s.homeCategoryPillActive]}><MarketIcon name={item.icon} size={17} color={category===item.id?"#FFFFFF":"#252525"}/><Text style={[s.homeCategoryText,category===item.id&&s.homeCategoryTextActive]}>{item.name}</Text></Pressable>)}
           </ScrollView>
         </View>
         <View style={s.promoCarousel}>
