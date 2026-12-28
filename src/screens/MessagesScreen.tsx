@@ -163,7 +163,7 @@ export function MessagesScreen({ initialProductId, onInitialProductHandled }: {
       {activeId ? (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={styles.threadHeader}>
-            <Pressable onPress={() => { setActiveId(null); setMessages([]); }} style={styles.back}><MarketIcon name="chevron-left" size={22} color="#292929" /></Pressable>
+            <Pressable onPress={() => { setActiveId(null); setMessages([]); }} style={styles.back}><Text style={styles.backGlyph}>‹</Text></Pressable>
             <View style={styles.flex}>
               <Text numberOfLines={1} style={styles.threadTitle}>{activeConversation?.seller?.name || activeConversation?.product?.title || "Marketplace conversation"}</Text>
               <Text numberOfLines={1} style={styles.threadSubtitle}>{activeConversation?.product?.title || "Malawi Market"}</Text>
@@ -195,7 +195,7 @@ export function MessagesScreen({ initialProductId, onInitialProductHandled }: {
               style={styles.input}
             />
             <Pressable disabled={!draft.trim() || sending} onPress={() => void send()} style={[styles.send, (!draft.trim() || sending) && styles.sendDisabled]}>
-              {sending ? <ActivityIndicator color="#FFFFFF" size="small" /> : <MarketIcon name="send" size={19} color="#FFFFFF" />}
+              {sending ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.sendGlyph}>↑</Text>}
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -243,6 +243,8 @@ const styles = StyleSheet.create({
   emptyTitle:{fontSize:17,fontWeight:"800",color:"#292929",marginTop:4},
   threadHeader:{flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:12,paddingVertical:12,borderBottomWidth:1,borderBottomColor:"#EAE2D6",backgroundColor:"#FFFFFF"},
   back:{width:36,height:36,alignItems:"center",justifyContent:"center"},
+  backGlyph:{fontSize:30,lineHeight:34,color:"#292929"},
+  sendGlyph:{fontSize:23,lineHeight:26,fontWeight:"800",color:"#FFFFFF"},
   threadTitle:{fontSize:15,fontWeight:"800",color:"#262626"},
   threadSubtitle:{fontSize:11,color:"#756D66",marginTop:2},
   messageList:{padding:14,gap:10,flexGrow:1,justifyContent:"flex-end"},
