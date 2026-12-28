@@ -117,7 +117,7 @@ export default function App() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const promoPageWidth = Math.max(280, Math.min(windowWidth, contentMaxWidth) - 36);
   const promoSlides = [
-    { id:"deals", kicker:"LIMITED TIME", title:"Malawi Deals", body:"Great prices on local favourites. Discover products from sellers across Malawi.", product:products[0], color:"#F97316" },
+    { id:"deals", kicker:"LIMITED TIME", title:"Malawi Deals", body:"Up to 50% off this week. Great prices on local favourites!", product:products[0], color:"#F97316" },
     { id:"style", kicker:"LOCAL FINDS", title:"Fresh looks. Local sellers.", body:"Discover fashion and everyday essentials from local businesses.", product:products[1], color:"#D95F18" },
     { id:"creative", kicker:"SELLER SPOTLIGHT", title:"Shop local. Grow local.", body:"Find products and support businesses across Malawi.", product:products[2], color:"#B94C16" },
   ];
@@ -480,9 +480,9 @@ export default function App() {
                 <Text style={s.promoKicker}>{slide.kicker}</Text>
                 <Text style={s.promoTitle}>{slide.title}</Text>
                 <Text style={s.promoSub}>{slide.body}</Text>
-                <AppButton label="Explore marketplace" variant="hero" compact rightIcon={<Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800"}}>›</Text>} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}} />
+                <AppButton label="Shop Now" variant="hero" compact rightIcon={<Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800"}}>›</Text>} onPress={()=>{if(slide.product)setQuery(slide.product.title);setTab("Search");}} />
               </View>
-              <View style={s.promoVisual}><View style={s.promoVisualHalo}/><Image source={{uri:slide.product?productImage(slide.product)||mockProductImage(slide.product):"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=82"}} style={s.promoProductImage} resizeMode="cover"/><View style={s.promoProductTag}><Text style={s.promoProductTagText}>{index===2?"SELL LOCAL":"SHOP LOCAL"}</Text></View></View>
+              <View style={s.promoVisual}><View style={s.promoVisualHalo}/><Image source={{uri:slide.product?productImage(slide.product)||mockProductImage(slide.product):"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=82"}} style={s.promoProductImage} resizeMode="cover"/><View style={s.promoProductTag}><Text style={s.promoProductTagText}>"SHOP NOW"</Text></View></View>
             </Pressable>)}
           </ScrollView>
           <View style={s.promoDots}>{promoSlides.map((slide,index)=><Pressable key={slide.id} accessibilityRole="button" accessibilityLabel={"Show promotion "+(index+1)} onPress={()=>{setPromoIndex(index);promoScrollRef.current?.scrollTo({x:index*promoPageWidth,animated:true});}} style={[s.promoDot,index===promoIndex&&s.promoDotActive]}/>)}</View>
@@ -498,9 +498,7 @@ export default function App() {
           {products.filter(item=>item.seller?.name).length===0?<Text style={s.homeBusinessEmpty}>Local businesses will appear here as sellers publish products.</Text>:null}
         </ScrollView>
       </> : null}
-      {tab === "Search" ? <View style={s.sectionHead}><Text style={s.sectionTitle}>{marketText(language,"Find products")}</Text><Text style={s.viewAll}>{filtered.length} items</Text></View> : null}
       {tab === "Search" ? <>
-        <View style={s.compactFilterRow}>{[["Sort ▾","sort"],["Condition ▾","condition"],["Price ▾","price"]].map(([label,key])=><Pressable key={key} style={s.compactFilterChip} onPress={()=>setFiltersExpanded(true)}><Text style={s.compactFilterText}>{label}</Text></Pressable>)}</View>
         <Modal visible={filtersExpanded} transparent animationType="slide" onRequestClose={()=>setFiltersExpanded(false)}>
           <View style={s.filterModalOverlay}>
             <Pressable style={s.filterBackdrop} onPress={()=>setFiltersExpanded(false)}/>
