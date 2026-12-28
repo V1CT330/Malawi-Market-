@@ -357,7 +357,7 @@ export default function App() {
         {item.compare_at_price_mwk ? <Text style={s.oldPrice}>{money(item.compare_at_price_mwk)}</Text> : null}
         <Text numberOfLines={1} style={[s.seller,{color:palette.muted}]}>{item.seller?.name ?? "Malawi Market seller"}{item.seller?.is_verified ? "  ✓ Verified" : ""}</Text>
         {(item.location || item.seller?.location) ? <Text numberOfLines={1} style={s.productLocation}>{item.location || item.seller?.location}</Text> : null}
-        <Pressable disabled={item.stock_quantity<=0} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable>
+        <Pressable disabled={item.stock_quantity<=0} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Cart"&&cartView==="wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Cart"&&cartView==="wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable>
       </View>
     </Pressable>;
   };
@@ -508,7 +508,11 @@ export default function App() {
     </ScrollView>
     : tab === "Cart" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Your cart")}</Text>
-      {cartProducts.length === 0 ? <Text style={s.empty}>Your cart is empty. Explore products and add something you like.</Text> :
+      <View style={s.cartTabs}>
+        <Pressable accessibilityRole="tab" accessibilityState={{selected:cartView==="cart"}} onPress={()=>setCartView("cart")} style={[s.cartTab,cartView==="cart"&&s.cartTabActive]}><MarketIcon name="cart" size={17} color={cartView==="cart"?"#FFFFFF":"#5F6368"}/><Text style={[s.cartTabText,cartView==="cart"&&s.cartTabTextActive]}>My Cart ({cart.length})</Text></Pressable>
+        <Pressable accessibilityRole="tab" accessibilityState={{selected:cartView==="wishlist"}} onPress={()=>setCartView("wishlist")} style={[s.cartTab,cartView==="wishlist"&&s.cartTabActive]}><MarketIcon name="wishlist" size={17} color={cartView==="wishlist"?"#FFFFFF":"#5F6368"}/><Text style={[s.cartTabText,cartView==="wishlist"&&s.cartTabTextActive]}>Wishlist ({savedProducts.length})</Text></Pressable>
+      </View>
+      {cartView==="wishlist" ? (savedProducts.length ? <FlatList showsVerticalScrollIndicator={false} data={savedProducts} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> : <View style={s.wishlistEmpty}><View style={s.wishlistHeart}><MarketIcon name="wishlist" size={34} color="#F97316" filled/></View><Text style={s.wishlistTitle}>Your wishlist is empty</Text><Text style={s.wishlistSubtitle}>Save products to compare and decide what you want to order later.</Text><AppButton label="Browse Marketplace" onPress={()=>setTab("Search")} /></View>) : (cartProducts.length === 0 ? <Text style={s.empty}>Your cart is empty. Explore products and add something you like.</Text> :
         <>{cartProducts.map(({product:p,quantity},index) => <View key={p.id} style={s.cartRow}>
           {productImage(p) ? <Image source={{uri:productImage(p)}} style={s.cartImage} resizeMode="cover"/> : <View style={[s.cartImage,s.imagePlaceholder]}/>}
           <View style={{flex:1}}><Text style={s.productName}>{p.title}</Text><Text style={s.price}>{money(p.price_mwk)}</Text><Text style={s.seller}>Quantity: {quantity}</Text>
@@ -523,14 +527,10 @@ export default function App() {
         <Text style={s.total}>Subtotal: {money(cartTotal)}</Text>
         <AppButton label={marketText(language,"Proceed to secure checkout")} fullWidth onPress={()=>{if(cartProducts.some(item=>item.product.demo)){Alert.alert("Demo preview only","Remove demo products from your cart before starting a real checkout.");return;}setCheckout(true);}} />
         <Text style={s.detailDescription}>Checkout uses OneKhusa. Payment is only confirmed after a verified provider notification.</Text>
-        </>}
+        </>})}
     </ScrollView>
     : tab === "QR" ? <QRToolsScreen products={products.filter(item => !item.demo)} initialProduct={qrProduct && !qrProduct.demo ? qrProduct : null} onProductChange={product => setQrProduct(product ? products.find(item => item.id === product.id) ?? null : null)} onScan={handleQrScan} onBack={() => { setTab("Home"); setQrProduct(null); }} />
-    : tab === "Wishlist" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
-      <Text style={s.pageTitle}>{marketText(language,"Wishlist")}</Text>
-      {savedProducts.length ? <FlatList showsVerticalScrollIndicator={false} data={savedProducts} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> :
-        <View style={s.wishlistEmpty}><View style={s.wishlistHeart}><MarketIcon name="wishlist" size={34} color="#F97316" filled/></View><Text style={s.wishlistTitle}>Your wishlist is empty</Text><Text style={s.wishlistSubtitle}>Save items you love while browsing to compare prices and buy later.</Text><AppButton label="Browse Marketplace" onPress={()=>setTab("Search")} /></View>}
-    </ScrollView>
+    : tab === "Messages" ? <View style={[s.messagePage,{backgroundColor:palette.background}]}><View style={s.messageIcon}><MarketIcon name="message-circle" size={34} color="#F97316"/></View><Text style={[s.wishlistTitle,{color:palette.text}]}>Messages</Text><Text style={[s.wishlistSubtitle,{color:palette.muted}]}>Your buyer and seller conversations will appear here. Messaging is not connected yet.</Text></View>
     : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} />}
     {!selected ? <Svg pointerEvents="none" width="100%" height={24} viewBox="0 0 100 24" preserveAspectRatio="none" style={{position:"absolute",left:0,right:0,bottom:Platform.OS==="android"?100:76,zIndex:1}}><Defs><LinearGradient id="bottomScrollFade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={darkMode?"#111827":"#F6F7F9"} stopOpacity="0"/><Stop offset="1" stopColor={darkMode?"#111827":"#F6F7F9"} stopOpacity="0.96"/></LinearGradient></Defs><Rect width="100" height="24" fill="url(#bottomScrollFade)"/></Svg> : null}
     {!selected ? nav : null}
