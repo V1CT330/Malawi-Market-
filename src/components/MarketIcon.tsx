@@ -4,7 +4,7 @@ import {
   Cpu, Shirt, House, Smartphone, Laptop, Sparkles, Sprout, CarFront, Dumbbell,
   BookOpen, CookingPot, BriefcaseBusiness, Store, Package, Bell, Megaphone, Building2,
   Settings, LayoutDashboard, FileText, TrendingUp, Newspaper, Briefcase, CloudSun, SlidersHorizontal,
-  MapPin, Trophy, CloudOff, MessageCircle, Filter, ArrowUpDown, ChevronDown
+  MapPin, Trophy, CloudOff, MessageCircle
 } from "lucide-react-native";
 
 const icons = {
@@ -16,7 +16,7 @@ const icons = {
   "business-supplies": BriefcaseBusiness, seller: Store, orders: Package,
   notifications: Bell, "cloud-off": CloudOff, settings: Settings, admin: LayoutDashboard, drafts: FileText, store: Store, businesses: Building2, advertise: Megaphone, megaphone: Megaphone, business: Building2, "map-location": MapPin, sliders: SlidersHorizontal, package: Package,
   stocks: TrendingUp, news: Newspaper, jobs: Briefcase, weather: CloudSun, map: MapPin,
-  football: Trophy, filter: Filter, sort: ArrowUpDown, "chevron-down": ChevronDown, food: CookingPot, car: CarFront, jobs: Briefcase
+  football: Trophy, filter: SlidersHorizontal, sort: TrendingUp, food: CookingPot, car: CarFront, jobs: Briefcase
 };
 
 type Props = { name: string; size?: number; color?: string; filled?: boolean };
