@@ -4,11 +4,11 @@ import {
   Cpu, Shirt, House, Smartphone, Laptop, Sparkles, Sprout, CarFront, Dumbbell,
   BookOpen, CookingPot, BriefcaseBusiness, Store, Package, Bell, Megaphone, Building2,
   Settings, LayoutDashboard, FileText, TrendingUp, Newspaper, Briefcase, CloudSun, SlidersHorizontal,
-  MapPin, Trophy, CloudOff
+  MapPin, Trophy, CloudOff, MessageCircle
 } from "lucide-react-native";
 
 const icons = {
-  home: Home, explore: Compass, search: Search, wishlist: Heart, account: UserRound,
+  home: Home, explore: Compass, search: Search, wishlist: Heart, account: UserRound, "message-circle": MessageCircle,
   categories: LayoutGrid, "all-categories": LayoutGrid, all: LayoutGrid, "all-products": Layers, featured: Star, cart: ShoppingBag, qr: QrCode, scan: QrCode,
   electronics: Cpu, fashion: Shirt, "home-living": House, "phones-tablets": Smartphone, "phones-accessories": Smartphone, smartphone: Smartphone,
   computers: Monitor, beauty: Sparkles, agriculture: Sprout, "vehicles-parts": CarFront,
