@@ -107,6 +107,7 @@ export default function App() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [qrProduct, setQrProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -297,17 +298,17 @@ export default function App() {
     return rows.sort((a,b) => Number(b.is_featured)-Number(a.is_featured));
   }, [products, category, query, conditionFilter, sortBy, priceMin, priceMax, locationFilter]);
 
-  const buyNow = (id: string) => {
+  const buyNow = (id: string, quantity = 1) => {
     const product = products.find(p => p.id === id);
     if (!product || product.demo) { Alert.alert("Unavailable", "This listing cannot be purchased through checkout."); return; }
     const inCart = cartRef.current.filter(x => x === id).length;
-    if (Number(product.stock_quantity) <= inCart) { Alert.alert("Stock limit reached", "There are no more units of this product available to add."); return; }
-    updateCart([...cartRef.current, id]);
+    if (!Number.isInteger(quantity) || quantity < 1 || Number(product.stock_quantity) < inCart + quantity) { Alert.alert("Stock limit reached", "The requested quantity is not available."); return; }
+    updateCart([...cartRef.current, ...Array(quantity).fill(id)]);
     setSelected(null);
     setCheckout(true);
   };
 
-  const addToCart = (id: string) => {
+  const addToCart = (id: string, quantity = 1) => {
     const product = products.find(p => p.id === id);
     if (!product) return false;
     if (product.demo) {
@@ -316,11 +317,11 @@ export default function App() {
     }
     const currentCart = cartRef.current;
     const inCart = currentCart.filter(x => x === id).length;
-    if (Number(product.stock_quantity) <= inCart) {
-      Alert.alert("Stock limit reached", "There are no more units of this product available to add.");
+    if (!Number.isInteger(quantity) || quantity < 1 || Number(product.stock_quantity) < inCart + quantity) {
+      Alert.alert("Stock limit reached", "The requested quantity is not available.");
       return false;
     }
-    const nextCart = [...currentCart, id];
+    const nextCart = [...currentCart, ...Array(quantity).fill(id)];
     updateCart(nextCart);
     return true;
   };
@@ -357,7 +358,7 @@ export default function App() {
 
   const productCard = ({ item, showAddToCart = true }: { item: Product; showAddToCart?: boolean }) => {
     const image = productImage(item) || mockProductImage(item);
-    return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => {setSelectedImageIndex(0);setSelected(item);}}>
+    return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => {setSelectedImageIndex(0);setSelectedQuantity(1);setSelected(item);}}>
       <View style={[s.imageWrap,{backgroundColor:darkMode?"#252b35":"#f3f4f6"}]}>
         {image ? <Image source={{uri:image}} style={s.productImage} resizeMode="cover" /> :
           <View style={[s.productImage,s.imagePlaceholder]}><Text style={s.placeholderText}>No image</Text></View>}
@@ -413,6 +414,14 @@ export default function App() {
         <Text style={[s.priceLarge,{color:palette.accent}]}>{money(selected.price_mwk)}</Text>
         <View style={s.sellerDetailCard}><View style={{flex:1}}><Text style={s.sellerDetailLabel}>SELLER</Text><Text style={[s.seller,{color:palette.text,fontWeight:"700"}]}>{selected.seller?.name ?? "Malawi Market seller"}{selected.seller?.is_verified ? "  ✓ Verified" : ""}</Text><Text style={s.detailMeta}>{selected.location || selected.seller?.location || "Location not provided"}</Text></View><View style={s.sellerTrustBadge}><Text style={s.sellerTrustText}>{selected.seller?.is_verified ? "VERIFIED" : "MARKETPLACE"}</Text></View></View>
         <Text style={s.detailMeta}>{selected.category?.name ?? "Marketplace"} · {selected.condition} · {selected.stock_quantity} available{selected.location ? " · "+selected.location : ""}</Text>
+        <View style={s.detailQuantityRow}>
+          <Text style={[s.detailQuantityLabel,{color:palette.text}]}>Quantity</Text>
+          <View style={s.detailQuantityControls}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={selectedQuantity<=1} onPress={()=>setSelectedQuantity(value=>Math.max(1,value-1))} style={s.detailQuantityButton}><Text style={s.detailQuantityButtonText}>−</Text></Pressable>
+            <Text style={[s.detailQuantityValue,{color:palette.text}]}>{selectedQuantity}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={selectedQuantity>=selected.stock_quantity} onPress={()=>setSelectedQuantity(value=>Math.min(selected.stock_quantity,value+1))} style={s.detailQuantityButton}><Text style={s.detailQuantityButtonText}>+</Text></Pressable>
+          </View>
+        </View>
         {selected.demo ? <Text style={s.demoDetail}>DEMO LISTING — product, seller and price are illustrative only.</Text> : null}
         <Text style={s.detailDescription}>{selected.description || "No product description has been provided."}</Text>
         <ProductReviews productId={selected.id} />
@@ -431,7 +440,7 @@ export default function App() {
         }}><Text style={s.reportText}>Report this listing</Text></Pressable>
       </View>
     </ScrollView>
-    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><AppButton label="Add to cart" variant="secondary" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id)} /><AppButton label="Buy now" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id)} /></View>
+    <View style={[s.detailActionBar,{backgroundColor:palette.surface,borderColor:palette.border}]}><AppButton label="Add to cart" variant="secondary" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>addToCart(selected.id,selectedQuantity)} /><AppButton label="Buy now" style={{flex:1,alignSelf:"stretch"}} disabled={selected.stock_quantity<=0||!!selected.demo} onPress={()=>buyNow(selected.id,selectedQuantity)} /></View>
     </View>
     : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
@@ -562,6 +571,7 @@ export default function App() {
 
 
 const s = StyleSheet.create({
+ detailQuantityRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:18,paddingVertical:10},detailQuantityLabel:{fontSize:14,fontWeight:"700"},detailQuantityControls:{flexDirection:"row",alignItems:"center",gap:18},detailQuantityButton:{width:36,height:36,borderRadius:18,borderWidth:1,borderColor:"#E5E7EB",alignItems:"center",justifyContent:"center",backgroundColor:"#FFFFFF"},detailQuantityButtonText:{fontSize:20,fontWeight:"700",color:"#F97316"},detailQuantityValue:{fontSize:16,fontWeight:"800",minWidth:16,textAlign:"center"},
  searchPageHeader:{paddingHorizontal:16,paddingTop:14,paddingBottom:10,borderBottomWidth:1},searchPageTitle:{fontSize:22,fontWeight:"900",letterSpacing:-.5},searchClear:{paddingHorizontal:8,paddingVertical:4},
  shopPageHeader:{paddingHorizontal:16,paddingTop:18,paddingBottom:8},shopHeadingRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:16},shopTitle:{fontSize:36,lineHeight:42,fontWeight:"800",letterSpacing:-1.1},shopSubtitle:{fontSize:15,marginTop:2},shopBell:{width:58,height:58,borderRadius:29,borderWidth:1,alignItems:"center",justifyContent:"center",position:"relative"},shopSearch:{height:58,borderRadius:18,borderWidth:1,paddingLeft:16,paddingRight:8,flexDirection:"row",alignItems:"center",gap:12},shopSearchFilter:{width:48,height:46,borderRadius:13,borderWidth:1,alignItems:"center",justifyContent:"center"},shopControlsRow:{flexDirection:"row",justifyContent:"space-between",gap:12,marginTop:16,marginBottom:16},shopControlButton:{minHeight:48,borderRadius:16,borderWidth:1,paddingHorizontal:14,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9},shopControlText:{fontSize:14,fontWeight:"700"},shopCategoryRow:{gap:9,paddingBottom:6},
  safe:{flex:1,backgroundColor:"#FAF8F5"},topStrip:{backgroundColor:"#f36f21",paddingVertical:6,alignItems:"center"},stripText:{color:"#fff",fontSize:9,fontWeight:"800",letterSpacing:1},
