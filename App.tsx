@@ -527,7 +527,7 @@ export default function App() {
         <Text style={s.total}>Subtotal: {money(cartTotal)}</Text>
         <AppButton label={marketText(language,"Proceed to secure checkout")} fullWidth onPress={()=>{if(cartProducts.some(item=>item.product.demo)){Alert.alert("Demo preview only","Remove demo products from your cart before starting a real checkout.");return;}setCheckout(true);}} />
         <Text style={s.detailDescription}>Checkout uses OneKhusa. Payment is only confirmed after a verified provider notification.</Text>
-        </>})}
+        </>)}
     </ScrollView>
     : tab === "QR" ? <QRToolsScreen products={products.filter(item => !item.demo)} initialProduct={qrProduct && !qrProduct.demo ? qrProduct : null} onProductChange={product => setQrProduct(product ? products.find(item => item.id === product.id) ?? null : null)} onScan={handleQrScan} onBack={() => { setTab("Home"); setQrProduct(null); }} />
     : tab === "Messages" ? <View style={[s.messagePage,{backgroundColor:palette.background}]}><View style={s.messageIcon}><MarketIcon name="message-circle" size={34} color="#F97316"/></View><Text style={[s.wishlistTitle,{color:palette.text}]}>Messages</Text><Text style={[s.wishlistSubtitle,{color:palette.muted}]}>Your buyer and seller conversations will appear here. Messaging is not connected yet.</Text></View>
