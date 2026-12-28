@@ -53,9 +53,9 @@ with check (
     select 1
     from public.market_products p
     join public.market_sellers s on s.id = p.seller_id
-    where p.id = product_id
-      and p.seller_id = seller_id
-      and s.auth_user_id = seller_user_id
+    where p.id = market_conversations.product_id
+      and p.seller_id = market_conversations.seller_id
+      and s.auth_user_id = market_conversations.seller_user_id
       and p.status = 'published'
       and s.status = 'active'
   )
