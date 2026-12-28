@@ -43,14 +43,29 @@ const productImage = (p: Product) =>
 
 const mockProductImage = (p: Product) => {
   const text = `${p.title} ${p.category?.slug ?? ""} ${p.category?.name ?? ""}`.toLowerCase();
-  const photo = /phone|mobile|electronic|tech/.test(text) ? "photo-1511707171634-5f897ff02aa9"
-    : /dress|fashion|cloth|chitenje|shirt/.test(text) ? "photo-1490481651871-ab68de25d43d"
-    : /car|vehicle|auto|motor/.test(text) ? "photo-1549317661-bd32c8ce0db2"
+  const photo = /iphone|phone|mobile|electronic|tech/.test(text) ? "photo-1592899677977-9c10ca588bbd"
+    : /handbag|bag/.test(text) ? "photo-1584917865442-de89df76afd3"
+    : /dress|fashion|cloth|chitenje|shirt/.test(text) ? "photo-1595777457583-95e059d581b8"
+    : /car|vehicle|auto|motor|hilux/.test(text) ? "photo-1621007947382-bb3c3994e3fb"
     : /shoe|sneaker|footwear/.test(text) ? "photo-1542291026-7eec264c27ff"
-    : /food|grocery|produce|farm/.test(text) ? "photo-1542838132-92c53300491e"
+    : /food|grocery|produce|farm|chicken|rice/.test(text) ? "photo-1532550907401-a500c9a57435"
+    : /earbud|headphone|airpod/.test(text) ? "photo-1606220945770-b5b6c2c55bf1"
+    : /blender|kitchen/.test(text) ? "photo-1570222094114-d054a817e56b"
+    : /watch/.test(text) ? "photo-1523275335684-37898b6baf30"
     : "photo-1523275335684-37898b6baf30";
   return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=82`;
 };
+
+const DEMO_PRODUCTS: Product[] = [
+  {id:"demo-iphone",title:"iPhone 13 128GB",price_mwk:420000,condition:"used",stock_quantity:3,location:"Area 47, Lilongwe",is_featured:true,category:{name:"Phones",slug:"phones"},seller:{name:"Malawi Electronics",slug:"malawi-electronics",location:"Lilongwe",is_verified:true},demo:true},
+  {id:"demo-bag",title:"Leather Handbag",price_mwk:35000,condition:"new",stock_quantity:5,location:"City Centre, Lilongwe",is_featured:true,category:{name:"Fashion",slug:"fashion"},seller:{name:"Kakomo Boutique",slug:"kakomo-boutique",location:"Lilongwe",is_verified:true},demo:true},
+  {id:"demo-dress",title:"Ankara Maxi Dress",price_mwk:22000,condition:"new",stock_quantity:5,location:"Blantyre Market, Blantyre",is_featured:true,category:{name:"Fashion",slug:"fashion"},seller:{name:"Kakomo Boutique",slug:"kakomo-boutique",location:"Blantyre",is_verified:true},demo:true},
+  {id:"demo-food",title:"Grilled Chicken & Rice",price_mwk:6500,condition:"new",stock_quantity:5,location:"Old Town, Lilongwe",is_featured:true,category:{name:"Food",slug:"food"},seller:{name:"Nyanja Foods",slug:"nyanja-foods",location:"Lilongwe",is_verified:true},demo:true},
+  {id:"demo-hilux",title:"Toyota Hilux 2020",price_mwk:18500000,condition:"used",stock_quantity:1,location:"Ginnery Corner, Blantyre",is_featured:true,category:{name:"Cars",slug:"cars"},seller:{name:"Malawi Motors",slug:"malawi-motors",location:"Blantyre",is_verified:true},demo:true},
+  {id:"demo-earbuds",title:"Wireless Earbuds Pro",price_mwk:18000,condition:"new",stock_quantity:8,location:"Area 25, Lilongwe",is_featured:true,category:{name:"Phones",slug:"phones"},seller:{name:"Malawi Electronics",slug:"malawi-electronics",location:"Lilongwe",is_verified:true},demo:true},
+  {id:"demo-blender",title:"Electric Blender 2-in-1",price_mwk:28000,condition:"new",stock_quantity:4,location:"Kamuzu Market, Lilongwe",is_featured:true,category:{name:"Home & Living",slug:"home-living"},seller:{name:"Malawi Electronics",slug:"malawi-electronics",location:"Lilongwe",is_verified:true},demo:true},
+  {id:"demo-watch",title:"Smart Watch Series 8",price_mwk:32000,condition:"new",stock_quantity:6,location:"City Centre, Blantyre",is_featured:true,category:{name:"Phones",slug:"phones"},seller:{name:"Malawi Electronics",slug:"malawi-electronics",location:"Lilongwe",is_verified:true},demo:true}
+];
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
@@ -199,7 +214,7 @@ export default function App() {
       const mergedCategories = new Map<string, Category>();
       ((categoryResult.data ?? []) as Category[]).forEach(item => mergedCategories.set(item.slug, item));
       setCategories(Array.from(mergedCategories.values()));
-      setProducts(liveProducts);
+      setProducts(productResult.error ? [] : (liveProducts.length ? liveProducts : DEMO_PRODUCTS));
       if (productResult.error) setLoadError(productResult.error.message);
       else if (categoryResult.error) setLoadError(categoryResult.error.message);
     } catch (error:any) {
@@ -340,7 +355,7 @@ export default function App() {
     ["qr", "QR codes", () => { setQrProduct(null); setTab("QR"); }],
   ];
 
-  const productCard = ({ item }: { item: Product }) => {
+  const productCard = ({ item, showAddToCart = true }: { item: Product; showAddToCart?: boolean }) => {
     const image = productImage(item) || mockProductImage(item);
     return <Pressable android_ripple={{color:"#FFF7ED"}} style={({pressed})=>[s.card,{backgroundColor:palette.surface,borderColor:palette.border},pressed&&{opacity:0.94,transform:[{scale:0.99}]}]} onPress={() => {setSelectedImageIndex(0);setSelected(item);}}>
       <View style={[s.imageWrap,{backgroundColor:darkMode?"#252b35":"#f3f4f6"}]}>
@@ -357,7 +372,7 @@ export default function App() {
         {item.compare_at_price_mwk ? <Text style={s.oldPrice}>{money(item.compare_at_price_mwk)}</Text> : null}
         <Text numberOfLines={1} style={[s.seller,{color:palette.muted}]}>{item.seller?.name ?? "Malawi Market seller"}{item.seller?.is_verified ? "  ✓ Verified" : ""}</Text>
         {(item.location || item.seller?.location) ? <Text numberOfLines={1} style={s.productLocation}>{item.location || item.seller?.location}</Text> : null}
-        <Pressable disabled={item.stock_quantity<=0} style={[s.addButton,{backgroundColor:item.stock_quantity<=0?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Cart"&&cartView==="wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Cart"&&cartView==="wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable>
+        {showAddToCart ? <Pressable disabled={item.stock_quantity<=0||!!item.demo} style={[s.addButton,{backgroundColor:item.stock_quantity<=0||item.demo?"#858b94":palette.accent}]} onPress={(event) => {event.stopPropagation();const added=addToCart(item.id);if(added&&tab==="Cart"&&cartView==="wishlist")setSaved(current=>current.filter(id=>id!==item.id));}}><Text style={s.addText}>{marketText(language,item.demo?"Preview only":item.stock_quantity>0?(tab==="Cart"&&cartView==="wishlist"?"Move to cart":"Add to cart"):"Out of stock")}</Text></Pressable> : null}
       </View>
     </Pressable>;
   };
@@ -420,13 +435,23 @@ export default function App() {
     </View>
     : tab === "Home" || tab === "Search" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:132}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadCatalogue(true)} />}>
       
-      {tab === "Search" ? <View style={[s.searchPageHeader,{backgroundColor:palette.surface,borderColor:palette.border}]}>
-        <Text style={[s.searchPageTitle,{color:palette.text}]}>Find products</Text>
-        <View style={[s.homeSearch,{backgroundColor:darkMode?"#252b35":"#f4f5f7",borderColor:palette.border,marginTop:10}]}>
-          <MarketIcon name="search" size={20} color={palette.muted} />
-          <TextInput value={query} onChangeText={setQuery} returnKeyType="search" placeholder="Search products, brands or sellers..." placeholderTextColor={palette.muted} style={[s.homeSearchInput,{color:palette.text}]} />
-          {query ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery("")} style={s.searchClear}><Text style={{color:palette.muted,fontSize:18}}>×</Text></Pressable> : null}
+      {tab === "Search" ? <View style={[s.shopPageHeader,{backgroundColor:palette.background}]}>
+        <View style={s.shopHeadingRow}>
+          <View style={{flex:1}}><Text style={[s.shopTitle,{color:palette.text}]}>Shop</Text><Text style={[s.shopSubtitle,{color:palette.muted}]}>Discover great deals near you</Text></View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={()=>setTab("Account")} style={[s.shopBell,{backgroundColor:palette.surface,borderColor:palette.border}]}><MarketIcon name="notifications" size={22} color={palette.text}/>{unreadNotifications>0?<View style={s.notificationDot}/>:null}</Pressable>
         </View>
+        <View style={[s.shopSearch,{backgroundColor:palette.surface,borderColor:palette.border}]}>
+          <MarketIcon name="search" size={21} color={palette.text}/>
+          <TextInput value={query} onChangeText={setQuery} returnKeyType="search" placeholder="Search products, brands..." placeholderTextColor={palette.muted} style={[s.homeSearchInput,{color:palette.text}]}/>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open filters" onPress={()=>setFiltersExpanded(true)} style={[s.shopSearchFilter,{borderColor:palette.border}]}><MarketIcon name="sliders" size={21} color={palette.accent}/></Pressable>
+        </View>
+        <View style={s.shopControlsRow}>
+          <Pressable onPress={()=>setFiltersExpanded(true)} style={[s.shopControlButton,{backgroundColor:palette.surface,borderColor:palette.border}]}><MarketIcon name="filter" size={19} color={palette.text}/><Text style={[s.shopControlText,{color:palette.text}]}>Filter</Text></Pressable>
+          <Pressable onPress={()=>setFiltersExpanded(true)} style={[s.shopControlButton,{backgroundColor:palette.surface,borderColor:palette.border}]}><MarketIcon name="sort" size={19} color={palette.text}/><Text style={[s.shopControlText,{color:palette.text}]}>Sort: {sortBy==="relevance"?"Featured":sortBy==="price-low"?"Price: Low":sortBy==="price-high"?"Price: High":"Name"}</Text><MarketIcon name="chevron-down" size={17} color={palette.text}/></Pressable>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopCategoryRow}>
+          {[{id:"all",name:"All",icon:"all-products"},{id:"phones",name:"Phones",icon:"smartphone"},{id:"fashion",name:"Fashion",icon:"fashion"},{id:"food",name:"Food",icon:"food"},{id:"cars",name:"Cars",icon:"car"},{id:"jobs",name:"Jobs",icon:"jobs"}].map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected:category===item.id}} onPress={()=>setCategory(item.id)} style={[s.homeCategoryPill,category===item.id&&s.homeCategoryPillActive]}><MarketIcon name={item.icon} size={20} color={category===item.id?"#FFFFFF":palette.text}/><Text style={[s.homeCategoryText,{color:category===item.id?"#FFFFFF":palette.text},category===item.id&&s.homeCategoryTextActive]}>{item.name}</Text></Pressable>)}
+        </ScrollView>
       </View> : null}
       {tab === "Home" ? <>
         <View style={s.referenceHeader}>
@@ -441,7 +466,7 @@ export default function App() {
             </View>
           </View>
           <View style={s.referenceBrandRow}><Image source={require("./assets/logo.png")} style={s.referenceLogo} resizeMode="contain"/><Text style={s.referenceBrand}>Malawi Market</Text></View>
-          <Text style={s.referenceTagline}>Shop Local. Live Better.</Text>
+          <Text style={s.referenceTagline}>Let's Go Shopping</Text>
           <View style={s.referenceSearch}><MarketIcon name="search" size={21} color="#858585"/><TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>setTab("Search")} returnKeyType="search" placeholder="Search products, shops, jobs..." placeholderTextColor="#858585" style={s.referenceSearchInput}/><Pressable accessibilityRole="button" accessibilityLabel={`Open cart, ${cart.length} items`} onPress={()=>{setCartView("cart");setTab("Cart");}} style={s.homeCartAction}><MarketIcon name="cart" size={21} color="#202124"/>{cart.length>0?<Text style={s.homeCartCount}>{cart.length}</Text>:null}</Pressable></View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.homeCategoryRow}>
             {[{id:"all",name:"All",icon:"all-products"},...categories.slice(0,5).map(item=>({id:item.slug,name:item.name,icon:item.slug}))].map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected:category===item.id}} onPress={()=>{setCategory(item.id);if(item.id!=="all")setTab("Search");}} style={[s.homeCategoryPill,category===item.id&&s.homeCategoryPillActive]}><MarketIcon name={item.icon} size={17} color={category===item.id?"#FFFFFF":"#252525"}/><Text style={[s.homeCategoryText,category===item.id&&s.homeCategoryTextActive]}>{item.name.split(/\s+/)[0]}</Text></Pressable>)}
@@ -504,7 +529,7 @@ export default function App() {
           </View>
         </Modal>
       </> : null}
-      {tab === "Search" ? (loading ? <MarketSkeleton variant="grid"/> : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={productCard} keyExtractor={p=>p.id} numColumns={gridColumns} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:horizontalGutter}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> : emptyCatalogue) : loading ? <MarketSkeleton variant="home"/> : products.length===0 ? emptyCatalogue : null}
+      {tab === "Search" ? (loading ? <MarketSkeleton variant="grid"/> : filtered.length ? <FlatList showsVerticalScrollIndicator={false} data={filtered} renderItem={({item})=>productCard({item,showAddToCart:false})} keyExtractor={p=>p.id} numColumns={2} scrollEnabled={false} columnWrapperStyle={[s.productRow,{gap:10}]} contentContainerStyle={{paddingHorizontal:horizontalGutter}}/> : emptyCatalogue) : loading ? <MarketSkeleton variant="home"/> : products.length===0 ? emptyCatalogue : null}
     </ScrollView>
     : tab === "Cart" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
       <Text style={s.pageTitle}>{marketText(language,"Your cart")}</Text>
@@ -541,6 +566,7 @@ export default function App() {
 
 const s = StyleSheet.create({
  searchPageHeader:{paddingHorizontal:16,paddingTop:14,paddingBottom:10,borderBottomWidth:1},searchPageTitle:{fontSize:22,fontWeight:"900",letterSpacing:-.5},searchClear:{paddingHorizontal:8,paddingVertical:4},
+ shopPageHeader:{paddingHorizontal:16,paddingTop:18,paddingBottom:8},shopHeadingRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:16},shopTitle:{fontSize:36,lineHeight:42,fontWeight:"800",letterSpacing:-1.1},shopSubtitle:{fontSize:15,marginTop:2},shopBell:{width:58,height:58,borderRadius:29,borderWidth:1,alignItems:"center",justifyContent:"center",position:"relative"},shopSearch:{height:58,borderRadius:18,borderWidth:1,paddingLeft:16,paddingRight:8,flexDirection:"row",alignItems:"center",gap:12},shopSearchFilter:{width:48,height:46,borderRadius:13,borderWidth:1,alignItems:"center",justifyContent:"center"},shopControlsRow:{flexDirection:"row",justifyContent:"space-between",gap:12,marginTop:16,marginBottom:16},shopControlButton:{minHeight:48,borderRadius:16,borderWidth:1,paddingHorizontal:14,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9},shopControlText:{fontSize:14,fontWeight:"700"},shopCategoryRow:{gap:9,paddingBottom:6},
  safe:{flex:1,backgroundColor:"#FAF8F5"},topStrip:{backgroundColor:"#f36f21",paddingVertical:6,alignItems:"center"},stripText:{color:"#fff",fontSize:9,fontWeight:"800",letterSpacing:1},
  header:{height:62,paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between",backgroundColor:"#fff"},brand:{fontSize:23,fontWeight:"700",color:"#202124",letterSpacing:-.8},tagline:{fontSize:11,color:"#4b5563",marginTop:0},
  cartIcon:{padding:10},cartCount:{position:"absolute",right:0,top:0,backgroundColor:"#ef7b25",color:"#fff",fontSize:10,fontWeight:"bold",borderRadius:10,minWidth:18,textAlign:"center",overflow:"hidden"},
@@ -548,7 +574,7 @@ const s = StyleSheet.create({
  hero:{backgroundColor:"#f36f21",marginHorizontal:14,marginTop:4,borderRadius:15,padding:19,overflow:"hidden"},heroTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},heroKicker:{color:"#ffbd82",fontSize:10,fontWeight:"900",letterSpacing:1.1},heroTag:{color:"#fff",fontSize:10,fontWeight:"900",letterSpacing:2,borderWidth:1,borderColor:"#ffbf91",borderRadius:5,paddingHorizontal:8,paddingVertical:5},heroTitle:{color:"#fff",fontSize:24,lineHeight:30,fontWeight:"900",marginTop:11},heroSub:{color:"#ffffff",fontSize:13,marginTop:7,lineHeight:19},heroButton:{backgroundColor:"#ef7b25",alignSelf:"flex-start",paddingHorizontal:16,paddingVertical:12,borderRadius:8,marginTop:14},heroButtonText:{color:"#fff",fontWeight:"900",fontSize:13},
  sectionHead:{paddingHorizontal:17,marginTop:22,marginBottom:12,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},sectionTitle:{...marketType.sectionTitle,color:"#202124"},viewAll:{fontSize:13,color:"#D95F18",fontWeight:"800"},
  categoryRow:{paddingHorizontal:16,gap:11},categoryTile:{width:96,minHeight:104,backgroundColor:"#F8F9FB",borderRadius:17,padding:9,alignItems:"center",justifyContent:"center",gap:7,borderWidth:1,borderColor:"#EEF0F3"},categoryTileActive:{borderColor:"#ef7628",backgroundColor:"#ef7628"},categoryIcon:{width:44,height:44,borderRadius:12,backgroundColor:"#fff0e5",alignItems:"center",justifyContent:"center"},categoryIconActive:{backgroundColor:"#202124"},categoryIconText:{fontSize:20,fontWeight:"900",color:"#e87520"},categoryIconTextActive:{color:"#fff"},categoryText:{fontSize:12,lineHeight:16,fontWeight:"700",color:"#414b59",textAlign:"center"},categoryTextActive:{color:"#ffffff",fontWeight:"900"},
- productRow:{gap:12,marginBottom:16},card:{flex:1,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"rgba(229,231,235,0.8)",borderRadius:14,overflow:"hidden",...marketElevation.card},imageWrap:{position:"relative",padding:6,backgroundColor:"#F5F6F8"},productImage:{width:"100%",aspectRatio:0.62,backgroundColor:"#F1F3F5",borderRadius:0},imagePlaceholder:{alignItems:"center",justifyContent:"center"},imageCounter:{position:"absolute",right:14,bottom:14,backgroundColor:"rgba(17,24,39,0.78)",paddingHorizontal:11,paddingVertical:6,borderRadius:18},imageCounterText:{fontSize:11,fontWeight:"800",color:"#FFFFFF"},sellerDetailCard:{flexDirection:"row",alignItems:"center",padding:14,marginTop:14,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E8EAED",borderRadius:14},sellerDetailLabel:{fontSize:10,fontWeight:"800",letterSpacing:1,color:"#6B7280"},sellerTrustBadge:{backgroundColor:"#FFF7ED",paddingHorizontal:9,paddingVertical:6,borderRadius:14},sellerTrustText:{fontSize:9,fontWeight:"900",color:"#9A3412"},detailActionBar:{flexDirection:"row",gap:10,paddingHorizontal:14,paddingTop:12,paddingBottom:14,borderTopWidth:1,alignItems:"center"},detailSecondaryAction:{flex:1,minHeight:48,borderWidth:1,borderColor:"#F97316",borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#FFF7ED"},detailSecondaryText:{fontSize:13,fontWeight:"800",color:"#C2410C"},detailBuyAction:{flex:1,minHeight:48,borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#F97316"},detailBuyText:{fontSize:13,fontWeight:"800",color:"#FFFFFF"},placeholderText:{fontSize:12,color:"#4b5563"},badge:{position:"absolute",left:9,top:9,backgroundColor:"#10B981",color:"#fff",fontSize:11,fontWeight:"800",paddingHorizontal:8,paddingVertical:5,borderRadius:5,overflow:"hidden"},heart:{position:"absolute",right:6,top:6,backgroundColor:"#fff",width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",elevation:2},
+ productRow:{gap:12,marginBottom:16},card:{flex:1,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"rgba(229,231,235,0.8)",borderRadius:14,overflow:"hidden",...marketElevation.card},imageWrap:{position:"relative",padding:0,backgroundColor:"#F5F6F8"},productImage:{width:"100%",aspectRatio:1.85,backgroundColor:"#F1F3F5",borderRadius:0},imagePlaceholder:{alignItems:"center",justifyContent:"center"},imageCounter:{position:"absolute",right:14,bottom:14,backgroundColor:"rgba(17,24,39,0.78)",paddingHorizontal:11,paddingVertical:6,borderRadius:18},imageCounterText:{fontSize:11,fontWeight:"800",color:"#FFFFFF"},sellerDetailCard:{flexDirection:"row",alignItems:"center",padding:14,marginTop:14,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E8EAED",borderRadius:14},sellerDetailLabel:{fontSize:10,fontWeight:"800",letterSpacing:1,color:"#6B7280"},sellerTrustBadge:{backgroundColor:"#FFF7ED",paddingHorizontal:9,paddingVertical:6,borderRadius:14},sellerTrustText:{fontSize:9,fontWeight:"900",color:"#9A3412"},detailActionBar:{flexDirection:"row",gap:10,paddingHorizontal:14,paddingTop:12,paddingBottom:14,borderTopWidth:1,alignItems:"center"},detailSecondaryAction:{flex:1,minHeight:48,borderWidth:1,borderColor:"#F97316",borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#FFF7ED"},detailSecondaryText:{fontSize:13,fontWeight:"800",color:"#C2410C"},detailBuyAction:{flex:1,minHeight:48,borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#F97316"},detailBuyText:{fontSize:13,fontWeight:"800",color:"#FFFFFF"},placeholderText:{fontSize:12,color:"#4b5563"},badge:{position:"absolute",left:9,top:9,backgroundColor:"#10B981",color:"#fff",fontSize:11,fontWeight:"800",paddingHorizontal:8,paddingVertical:5,borderRadius:5,overflow:"hidden"},heart:{position:"absolute",right:6,top:6,backgroundColor:"#fff",width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",elevation:2},
  cardInfo:{paddingHorizontal:10,paddingTop:8,paddingBottom:10},productName:{...marketType.cardTitle,minHeight:38},price:{...marketType.price,color:"#202124",marginTop:7},oldPrice:{fontSize:12,color:"#5b6470",textDecorationLine:"line-through"},seller:{fontSize:12,color:"#4b5563",marginTop:7},addButton:{backgroundColor:"#202124",borderRadius:999,alignItems:"center",justifyContent:"center",paddingHorizontal:10,paddingVertical:8,marginTop:9,minHeight:44},addText:{color:"#fff",fontWeight:"800",fontSize:13,letterSpacing:0},
  bottomNav:{position:"absolute",bottom:8,left:10,right:10,height:68,borderTopWidth:1,borderTopColor:"rgba(229,231,235,0.7)",backgroundColor:"rgba(255,255,255,0.92)",flexDirection:"row",justifyContent:"space-around",alignItems:"center",paddingHorizontal:5,paddingBottom:2,borderRadius:22,elevation:10,shadowColor:"#172033",shadowOpacity:0.09,shadowRadius:16,shadowOffset:{width:0,height:5}},navItem:{alignItems:"center",justifyContent:"center",flex:1,minHeight:58,paddingHorizontal:2},navIndicator:{width:24,height:3,borderRadius:3,backgroundColor:"transparent",marginBottom:5},navIndicatorActive:{backgroundColor:"#F97316"},navIcon:{fontSize:24},navLabel:{fontSize:11,fontWeight:"700",marginTop:4},
  demoNotice:{marginHorizontal:14,marginTop:8,padding:10,borderRadius:8,backgroundColor:"#fff4e9"},demoNoticeText:{fontSize:10,color:"#8b4c18",fontWeight:"700",lineHeight:15},demoDetail:{fontSize:11,color:"#9a5b20",fontWeight:"800",marginTop:10},trust:{margin:15,padding:18,backgroundColor:"#fff",borderWidth:1,borderColor:"#d9dde3",borderRadius:12},trustTitle:{fontWeight:"900",fontSize:16,color:"#252a31"},trustText:{fontSize:13,color:"#4b5563",marginTop:5,lineHeight:19},
