@@ -11,6 +11,7 @@ import { AccountScreens } from "./src/screens/AccountScreens";
 import { ProductReviews } from "./src/components/ProductReviews";
 import { CheckoutScreen } from "./src/screens/CheckoutScreen";
 import { QRToolsScreen } from "./src/screens/QRToolsScreen";
+import { MessagesScreen } from "./src/screens/MessagesScreen";
 import { marketText, MarketLanguage } from "./src/lib/i18n";
 import { MarketIcon } from "./src/components/MarketIcon";
 import { MarketSkeleton } from "./src/components/MarketSkeleton";
@@ -106,6 +107,8 @@ export default function App() {
   const [adCampaigns,setAdCampaigns]=useState<AdCampaign[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [messageProductId, setMessageProductId] = useState<string | null>(null);
+  const clearMessageProduct = useCallback(() => setMessageProductId(null), []);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [qrProduct, setQrProduct] = useState<Product | null>(null);
@@ -425,6 +428,12 @@ export default function App() {
         {selected.demo ? <Text style={s.demoDetail}>DEMO LISTING — product, seller and price are illustrative only.</Text> : null}
         <Text style={s.detailDescription}>{selected.description || "No product description has been provided."}</Text>
         <ProductReviews productId={selected.id} />
+        <AppButton label="Message seller" variant="outline" fullWidth onPress={() => {
+          if (selected.demo) { Alert.alert("Demo listing", "Messaging is available for live listings only."); return; }
+          setMessageProductId(selected.id);
+          setSelected(null);
+          setTab("Messages");
+        }} />
         <AppButton label="Show product QR code" variant="outline" fullWidth onPress={() => { setSelected(null); setQrProduct(selected); setTab("QR"); }} />
         
         <Pressable style={s.reportButton} onPress={() => {
@@ -468,7 +477,7 @@ export default function App() {
             <Image source={require("./assets/logo.png")} style={s.referenceLogo} resizeMode="contain"/>
             <Text style={s.referenceBrand}>Malawi Market</Text>
           </View>
-          <Text style={s.referenceTagline}>Let's Go Shopping</Text>
+          <Text style={s.referenceTagline}>Let's Go shopping</Text>
           <View style={s.referenceSearch}>
             <MarketIcon name="search" size={21} color="#858585"/>
             <TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>setTab("Search")} returnKeyType="search" placeholder="Search products, shops, jobs..." placeholderTextColor="#858585" style={s.referenceSearchInput}/>
@@ -561,7 +570,7 @@ export default function App() {
         </>)}
     </ScrollView>
     : tab === "QR" ? <QRToolsScreen products={products.filter(item => !item.demo)} initialProduct={qrProduct && !qrProduct.demo ? qrProduct : null} onProductChange={product => setQrProduct(product ? products.find(item => item.id === product.id) ?? null : null)} onScan={handleQrScan} onBack={() => { setTab("Home"); setQrProduct(null); }} />
-    : tab === "Messages" ? <View style={[s.messagePage,{backgroundColor:palette.background}]}><View style={s.messageIcon}><MarketIcon name="message-circle" size={34} color="#F97316"/></View><Text style={[s.wishlistTitle,{color:palette.text}]}>Messages</Text><Text style={[s.wishlistSubtitle,{color:palette.muted}]}>Your buyer and seller conversations will appear here. Messaging is not connected yet.</Text></View>
+    : tab === "Messages" ? <MessagesScreen initialProductId={messageProductId} onInitialProductHandled={clearMessageProduct} />
     : tab === "Explore" ? <ExploreScreens language={language} theme={appearance.theme} accentColor={appearance.accentColor} onHardwareBack={() => setTab("Home")} /> : <AccountScreens language={language} initialScreen={accountInitialScreen} onHardwareBack={() => setTab("Home")} onLanguageChange={setLanguage} passwordRecovery={passwordRecovery} onPasswordRecoveryComplete={()=>setPasswordRecovery(false)} onAppearanceChange={(theme,accentColor)=>setAppearance({theme,accentColor})} />}
     {!selected ? <Svg pointerEvents="none" width="100%" height={24} viewBox="0 0 100 24" preserveAspectRatio="none" style={{position:"absolute",left:0,right:0,bottom:Platform.OS==="android"?100:76,zIndex:1}}><Defs><LinearGradient id="bottomScrollFade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={darkMode?"#202124":"#FAF8F5"} stopOpacity="0"/><Stop offset="1" stopColor={darkMode?"#202124":"#FAF8F5"} stopOpacity="0.96"/></LinearGradient></Defs><Rect width="100" height="24" fill="url(#bottomScrollFade)"/></Svg> : null}
     {!selected ? nav : null}
