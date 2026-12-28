@@ -44,7 +44,7 @@ const productImage = (p: Product) =>
 
 const optimizeMarketImage = (url: string | undefined, lowData: boolean) => {
   if (!url || !lowData || !url.includes("images.unsplash.com")) return url;
-  return url.replace(/([?&])w=\\d+/, "$1w=420").replace(/([?&])q=\\d+/, "$1q=55");
+  return url.replace(/([?&])w=\d+/, "$1w=420").replace(/([?&])q=\d+/, "$1q=55");
 };
 
 const mockProductImage = (p: Product, lowData = false) => {
