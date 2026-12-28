@@ -144,13 +144,13 @@ export function AdminKycReview(){
 }
 
 const k=StyleSheet.create({
- card:{backgroundColor:"#FFFFFF",padding:15,borderRadius:14,borderWidth:1,borderColor:"#E5E7EB",marginTop:12,gap:7},
- heading:{fontSize:16,fontWeight:"900",color:"#111827"},meta:{fontSize:11,color:"#4b5563",lineHeight:17},label:{fontSize:11,fontWeight:"800",color:"#414b59",marginTop:8,marginBottom:5},
- input:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E5E7EB",borderRadius:10,padding:12,fontSize:13,color:"#111827"},
- types:{flexDirection:"row",flexWrap:"wrap",gap:7},type:{paddingHorizontal:11,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#E5E7EB"},typeActive:{backgroundColor:"#F97316",borderColor:"#F97316"},typeText:{fontSize:10,fontWeight:"800",color:"#414b59"},
- upload:{padding:12,borderRadius:10,backgroundColor:"#111827",alignItems:"center",marginTop:8},uploadText:{fontSize:11,fontWeight:"900",color:"#ffffff"},
+ card:{backgroundColor:"#FFFFFF",padding:15,borderRadius:14,borderWidth:1,borderColor:"#E8EAED",marginTop:12,gap:7},
+ heading:{fontSize:16,fontWeight:"900",color:"#202124"},meta:{fontSize:11,color:"#4b5563",lineHeight:17},label:{fontSize:11,fontWeight:"800",color:"#414b59",marginTop:8,marginBottom:5},
+ input:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E8EAED",borderRadius:10,padding:12,fontSize:13,color:"#202124"},
+ types:{flexDirection:"row",flexWrap:"wrap",gap:7},type:{paddingHorizontal:11,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#E8EAED"},typeActive:{backgroundColor:"#F97316",borderColor:"#F97316"},typeText:{fontSize:10,fontWeight:"800",color:"#414b59"},
+ upload:{padding:12,borderRadius:10,backgroundColor:"#202124",alignItems:"center",marginTop:8},uploadText:{fontSize:11,fontWeight:"900",color:"#ffffff"},
  preview:{width:"100%",height:150,resizeMode:"contain",backgroundColor:"#eef0f3",borderRadius:9},
  submit:{backgroundColor:"#F97316",padding:14,borderRadius:10,alignItems:"center",marginTop:8},submitText:{fontSize:12,fontWeight:"900",color:"#fff"},
- statusBox:{backgroundColor:"#eef0f3",padding:11,borderRadius:9,marginTop:9},statusTitle:{fontSize:11,fontWeight:"900",color:"#111827"},success:{fontSize:12,color:"#16734a",fontWeight:"800",marginTop:8},notice:{fontSize:11,color:"#85501f",backgroundColor:"#fff4e8",padding:10,borderRadius:9,marginTop:8,lineHeight:16},
- reviewWrap:{marginTop:12},reviewHead:{flexDirection:"row",alignItems:"center",gap:8},refresh:{backgroundColor:"#111827",padding:10,borderRadius:9},images:{flexDirection:"row",gap:10,marginVertical:8},imageCell:{flex:1},reviewImage:{width:"100%",height:170,resizeMode:"contain",backgroundColor:"#F9FAFB",borderRadius:8},actions:{flexDirection:"row",gap:10,marginTop:8},approve:{flex:1,backgroundColor:"#218653",padding:12,borderRadius:9,alignItems:"center"},reject:{padding:12,borderRadius:9,borderWidth:1,borderColor:"#c33",alignItems:"center"},rejectText:{color:"#b42318",fontSize:12,fontWeight:"900"}
+ statusBox:{backgroundColor:"#eef0f3",padding:11,borderRadius:9,marginTop:9},statusTitle:{fontSize:11,fontWeight:"900",color:"#202124"},success:{fontSize:12,color:"#16734a",fontWeight:"800",marginTop:8},notice:{fontSize:11,color:"#85501f",backgroundColor:"#fff4e8",padding:10,borderRadius:9,marginTop:8,lineHeight:16},
+ reviewWrap:{marginTop:12},reviewHead:{flexDirection:"row",alignItems:"center",gap:8},refresh:{backgroundColor:"#202124",padding:10,borderRadius:9},images:{flexDirection:"row",gap:10,marginVertical:8},imageCell:{flex:1},reviewImage:{width:"100%",height:170,resizeMode:"contain",backgroundColor:"#FAF8F5",borderRadius:8},actions:{flexDirection:"row",gap:10,marginTop:8},approve:{flex:1,backgroundColor:"#218653",padding:12,borderRadius:9,alignItems:"center"},reject:{padding:12,borderRadius:9,borderWidth:1,borderColor:"#c33",alignItems:"center"},rejectText:{color:"#b42318",fontSize:12,fontWeight:"900"}
 });
