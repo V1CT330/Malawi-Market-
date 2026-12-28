@@ -1,5 +1,5 @@
 -- Buyer/seller conversations for Malawi Market.
--- Additive migration: creates chat tables, participant-only RLS, and safe RPCs.
+-- Additive migration: participant-only RLS, invoker RPCs, and a private timestamp trigger.
 
 create table if not exists public.market_conversations (
   id uuid primary key default gen_random_uuid(),
@@ -34,13 +34,32 @@ alter table public.market_messages enable row level security;
 
 revoke all on public.market_conversations from anon, public;
 revoke all on public.market_messages from anon, public;
-grant select on public.market_conversations to authenticated;
+grant select, insert on public.market_conversations to authenticated;
 grant select, insert on public.market_messages to authenticated;
+grant update (read_at) on public.market_messages to authenticated;
 
 drop policy if exists "Conversation participants can read threads" on public.market_conversations;
 create policy "Conversation participants can read threads"
 on public.market_conversations for select to authenticated
-using (auth.uid() = buyer_user_id or auth.uid() = seller_user_id);
+using ((select auth.uid()) = buyer_user_id or (select auth.uid()) = seller_user_id);
+
+drop policy if exists "Buyers can start chats for active listings" on public.market_conversations;
+create policy "Buyers can start chats for active listings"
+on public.market_conversations for insert to authenticated
+with check (
+  buyer_user_id = (select auth.uid())
+  and buyer_user_id <> seller_user_id
+  and exists (
+    select 1
+    from public.market_products p
+    join public.market_sellers s on s.id = p.seller_id
+    where p.id = product_id
+      and p.seller_id = seller_id
+      and s.auth_user_id = seller_user_id
+      and p.status = 'published'
+      and s.status = 'active'
+  )
+);
 
 drop policy if exists "Participants can read conversation messages" on public.market_messages;
 create policy "Participants can read conversation messages"
@@ -49,7 +68,7 @@ using (
   exists (
     select 1 from public.market_conversations c
     where c.id = market_messages.conversation_id
-      and auth.uid() in (c.buyer_user_id, c.seller_user_id)
+      and (select auth.uid()) in (c.buyer_user_id, c.seller_user_id)
   )
 );
 
@@ -57,18 +76,38 @@ drop policy if exists "Participants can send their own messages" on public.marke
 create policy "Participants can send their own messages"
 on public.market_messages for insert to authenticated
 with check (
-  sender_user_id = auth.uid()
+  sender_user_id = (select auth.uid())
   and exists (
     select 1 from public.market_conversations c
     where c.id = market_messages.conversation_id
-      and auth.uid() in (c.buyer_user_id, c.seller_user_id)
+      and (select auth.uid()) in (c.buyer_user_id, c.seller_user_id)
+  )
+);
+
+drop policy if exists "Participants can mark received messages read" on public.market_messages;
+create policy "Participants can mark received messages read"
+on public.market_messages for update to authenticated
+using (
+  sender_user_id <> (select auth.uid())
+  and exists (
+    select 1 from public.market_conversations c
+    where c.id = market_messages.conversation_id
+      and (select auth.uid()) in (c.buyer_user_id, c.seller_user_id)
+  )
+)
+with check (
+  sender_user_id <> (select auth.uid())
+  and exists (
+    select 1 from public.market_conversations c
+    where c.id = market_messages.conversation_id
+      and (select auth.uid()) in (c.buyer_user_id, c.seller_user_id)
   )
 );
 
 create or replace function public.start_market_conversation(p_product_id uuid)
 returns uuid
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
@@ -98,9 +137,13 @@ begin
 
   insert into public.market_conversations (buyer_user_id, seller_user_id, seller_id, product_id)
   values (v_buyer, v_seller_user_id, v_seller_id, p_product_id)
-  on conflict (buyer_user_id, seller_user_id, product_id)
-  do update set last_message_at = public.market_conversations.last_message_at
-  returning id into v_conversation_id;
+  on conflict (buyer_user_id, seller_user_id, product_id) do nothing;
+
+  select id into v_conversation_id
+  from public.market_conversations
+  where buyer_user_id = v_buyer
+    and seller_user_id = v_seller_user_id
+    and product_id = p_product_id;
 
   return v_conversation_id;
 end;
@@ -109,7 +152,11 @@ $$;
 revoke all on function public.start_market_conversation(uuid) from public, anon;
 grant execute on function public.start_market_conversation(uuid) to authenticated;
 
-create or replace function public.market_update_conversation_timestamp()
+-- Trigger helper is kept in a non-exposed schema; clients cannot invoke it.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.market_update_conversation_timestamp()
 returns trigger
 language plpgsql
 security definer
@@ -123,22 +170,24 @@ begin
 end;
 $$;
 
+revoke all on function private.market_update_conversation_timestamp() from public, anon, authenticated;
+
 drop trigger if exists market_messages_update_conversation_timestamp on public.market_messages;
 create trigger market_messages_update_conversation_timestamp
 after insert on public.market_messages
-for each row execute function public.market_update_conversation_timestamp();
+for each row execute function private.market_update_conversation_timestamp();
 
 create or replace function public.mark_market_conversation_read(p_conversation_id uuid)
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 begin
   if auth.uid() is null or not exists (
     select 1 from public.market_conversations c
     where c.id = p_conversation_id
-      and auth.uid() in (c.buyer_user_id, c.seller_user_id)
+      and (select auth.uid()) in (c.buyer_user_id, c.seller_user_id)
   ) then
     raise exception 'Conversation not found';
   end if;
@@ -146,7 +195,7 @@ begin
   update public.market_messages
   set read_at = now()
   where conversation_id = p_conversation_id
-    and sender_user_id <> auth.uid()
+    and sender_user_id <> (select auth.uid())
     and read_at is null;
 end;
 $$;
