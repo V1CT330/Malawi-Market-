@@ -153,10 +153,10 @@ revoke all on function public.start_market_conversation(uuid) from public, anon;
 grant execute on function public.start_market_conversation(uuid) to authenticated;
 
 -- Trigger helper is kept in a non-exposed schema; clients cannot invoke it.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+create schema if not exists market_internal;
+revoke all on schema market_internal from public, anon, authenticated;
 
-create or replace function private.market_update_conversation_timestamp()
+create or replace function market_internal.market_update_conversation_timestamp()
 returns trigger
 language plpgsql
 security definer
@@ -170,12 +170,12 @@ begin
 end;
 $$;
 
-revoke all on function private.market_update_conversation_timestamp() from public, anon, authenticated;
+revoke all on function market_internal.market_update_conversation_timestamp() from public, anon, authenticated;
 
 drop trigger if exists market_messages_update_conversation_timestamp on public.market_messages;
 create trigger market_messages_update_conversation_timestamp
 after insert on public.market_messages
-for each row execute function private.market_update_conversation_timestamp();
+for each row execute function market_internal.market_update_conversation_timestamp();
 
 create or replace function public.mark_market_conversation_read(p_conversation_id uuid)
 returns void
