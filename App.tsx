@@ -363,7 +363,7 @@ export default function App() {
   };
 
   const adPlacement=(placement:"homepage"|"search"|"feed"|"business")=>adCampaigns.filter(ad=>ad.placement===placement).slice(0,2).map(ad=><Pressable key={ad.id} accessibilityRole="link" accessibilityLabel={"Sponsored: "+ad.title} style={s.adCard} onPress={()=>{void supabase.functions.invoke("onekhusa-payments",{body:{action:"track_ad_event",campaign_id:ad.id,event_type:"click"}});void Linking.openURL(ad.destination_url).catch(()=>Alert.alert("Unable to open advertisement","Check your internet connection and try again."));}}><Image source={{uri:ad.image_url}} style={s.adImage} resizeMode="cover"/><View style={s.adCopy}><Text style={s.adLabel}>SPONSORED · {ad.business_name}</Text><Text numberOfLines={2} style={s.adTitle}>{ad.title}</Text><Text numberOfLines={2} style={s.adBody}>{ad.body}</Text><Text style={s.adLink}>Learn more ›</Text></View></Pressable>);
-  const nav = <View style={[s.bottomNav,{bottom:Platform.OS==="android"?32:8,height:68,left:isTablet?18:8,right:isTablet?18:8,backgroundColor:darkMode?"rgba(31,41,55,0.96)":"rgba(255,255,255,0.92)",borderTopColor:darkMode?"rgba(55,65,81,0.85)":"rgba(229,231,235,0.7)"}]}>
+  const nav = <View style={[s.bottomNav,{bottom:8,height:68,left:isTablet?18:8,right:isTablet?18:8,backgroundColor:darkMode?"rgba(31,41,55,0.96)":"rgba(255,255,255,0.92)",borderTopColor:darkMode?"rgba(55,65,81,0.85)":"rgba(229,231,235,0.7)"}]}>
     {[
       ["Home","Home","home"],
       ["Explore","Explore","explore"],
@@ -385,7 +385,7 @@ export default function App() {
     {loadError ? <AppButton label="Retry" compact onPress={()=>void loadCatalogue(true)}/> : <AppButton label="List a Product" fullWidth onPress={()=>{setAccountInitialScreen("seller");setTab("Account");}}/>}
   </View>;
 
-  return <SafeAreaView style={[s.safe,{backgroundColor:palette.background,paddingTop:Platform.OS==="android"?(StatusBar.currentHeight ?? 0):0}]}>
+  return <SafeAreaView style={[s.safe,{backgroundColor:palette.background,paddingTop:Platform.OS==="android"?(StatusBar.currentHeight ?? 0):0,paddingBottom:Platform.OS==="android"?48:0}]}>
     <StatusBar translucent backgroundColor="transparent" barStyle={darkMode?"light-content":"dark-content"} />
     <View style={{width:"100%",maxWidth:contentMaxWidth,alignSelf:"center",flex:1,overflow:"hidden",backgroundColor:palette.background}}>
     {checkout ? <CheckoutScreen items={cartProducts.map(({product,quantity})=>({id:product.id,title:product.title,price_mwk:product.price_mwk,quantity,demo:product.demo}))} onBack={()=>setCheckout(false)} onComplete={()=>{updateCart([]);setCheckout(false);setTab("Home");}} onOrderCreated={()=>{updateCart([]);}} />
