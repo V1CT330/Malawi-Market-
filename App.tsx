@@ -79,6 +79,7 @@ export default function App() {
   const [locationFilter, setLocationFilter] = useState("");
   const [accountInitialScreen, setAccountInitialScreen] = useState<"menu"|"seller">("menu");
   const [cart, setCart] = useState<string[]>([]);
+  const [cartView, setCartView] = useState<"cart"|"wishlist">("cart");
   const cartRef = useRef<string[]>([]);
   const updateCart = (update: string[] | ((current: string[]) => string[])) => {
     const next = typeof update === "function" ? update(cartRef.current) : update;
@@ -334,7 +335,7 @@ export default function App() {
   const shortcuts: [string, string, () => void][] = [
     ["categories", "All categories", () => { setCategory("all"); setTab("Search"); }],
     ["featured", "Featured", () => { setSortBy("relevance"); setTab("Search"); }],
-    ["wishlist", "Wishlist", () => setTab("Wishlist")],
+    ["wishlist", "Wishlist", () => { setTab("Cart"); setCartView("wishlist"); }],
     ["cart", "My cart", () => setTab("Cart")],
     ["qr", "QR codes", () => { setQrProduct(null); setTab("QR"); }],
   ];
@@ -367,10 +368,10 @@ export default function App() {
       ["Home","Home","home"],
       ["Explore","Explore","explore"],
       ["Search","Shop","search"],
-      ["Wishlist","Wishlist","wishlist"],
+      ["Messages","Messages","message-circle"],
       ["Account","Account","account"],
     ].map(([tabName,label,icon]) =>
-      <Pressable key={tabName} accessibilityRole="button" accessibilityState={{selected:tab===tabName}} onPress={() => { setSelected(null); if(tabName==="Account")setAccountInitialScreen("menu"); setTab(tabName); }} style={[s.navItem,{backgroundColor:"transparent",borderRadius:16,marginHorizontal:3}]}>
+      <Pressable key={tabName} accessibilityRole="button" accessibilityState={{selected:tab===tabName}} onPress={() => { setSelected(null); if(tabName==="Account")setAccountInitialScreen("menu"); if(tabName==="Cart")setCartView("cart"); setTab(tabName); }} style={[s.navItem,{backgroundColor:"transparent",borderRadius:16,marginHorizontal:3}]}>
         <View style={[s.navIndicator,tab===tabName&&s.navIndicatorActive]}/>
         <MarketIcon name={icon} size={isCompact?20:22} color={tab===tabName?"#F97316":palette.muted} filled={tab===tabName} />
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[s.navLabel,{color:tab===tabName?"#F97316":palette.muted,fontWeight:tab===tabName?"800":"600",fontSize:isCompact?11:12}]}>{marketText(language,label)}</Text>
