@@ -58,7 +58,7 @@ export function AppButton({
       onPress={onPress}
       onPressIn={pressIn}
       onPressOut={pressOut}
-      style={[styles.pressable, fullWidth && styles.fullWidth, style, inactive && styles.disabled]}
+      style={[styles.pressable, fullWidth && styles.fullWidth, style, disabled && styles.disabled]}
     >
       <Animated.View
         style={[
