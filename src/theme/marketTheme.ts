@@ -5,14 +5,14 @@ export const marketColors = {
   gradientStart: "#FF6A00",
   gradientEnd: "#FF3D00",
   charcoal: "#202124",
-  canvas: "#FAF8F5",
+  canvas: "#F7F8FA",
   surface: "#FFFFFF",
   border: "#E8EAED",
   text: "#202124",
   secondaryText: "#5F6368",
   muted: "#5F6368",
   placeholder: "#9CA3AF",
-  peach: "#FFF0E5",
+  peach: "#FFF4EB",
   peachBorder: "#FDBA74",
   emerald: "#10B981",
   emeraldTint: "#ECFDF5",
@@ -25,27 +25,27 @@ export const marketColors = {
 } as const;
 
 export const marketType = {
-  hero: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.6, lineHeight: 30 },
-  screenTitle: { fontSize: 23, fontWeight: "600" as const, letterSpacing: -0.4 },
-  sectionTitle: { fontSize: 17, fontWeight: "700" as const, letterSpacing: -0.2 },
+  hero: { fontSize: 22, fontWeight: "700" as const, letterSpacing: -0.35, lineHeight: 28 },
+  screenTitle: { fontSize: 22, fontWeight: "600" as const, letterSpacing: -0.25 },
+  sectionTitle: { fontSize: 16, fontWeight: "600" as const, letterSpacing: -0.1 },
   cardTitle: { fontSize: 14, fontWeight: "500" as const, lineHeight: 19, color: marketColors.text },
   metadata: { fontSize: 12, fontWeight: "400" as const, color: marketColors.muted },
-  price: { fontSize: 16, fontWeight: "800" as const, letterSpacing: -0.3, fontVariant: ["tabular-nums"] as TextStyle["fontVariant"] },
+  price: { fontSize: 15, fontWeight: "700" as const, letterSpacing: -0.2, fontVariant: ["tabular-nums"] as TextStyle["fontVariant"] },
 };
 
 export const marketElevation = {
   card: {
     shadowColor: "#0F172A",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.035,
+    shadowRadius: 5,
+    elevation: 1,
   },
   primary: {
     shadowColor: "#F97316",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 16,
-    elevation: 6,
+    shadowOpacity: 0.12,
+    shadowRadius: 9,
+    elevation: 3,
   },
 } as const;
