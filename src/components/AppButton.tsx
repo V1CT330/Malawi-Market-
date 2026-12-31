@@ -23,8 +23,7 @@ type AppButtonProps = {
 };
 
 const gradients: Record<string, [string, string, string]> = {
-  primary: ["#FF7A00", "#F97316", "#EA580C"],
-  hero: ["#1F2937", "#111827", "#111827"],
+  
 };
 
 export function AppButton({
@@ -125,24 +124,24 @@ export function IconButton({ children, onPress, accessibilityLabel, style, disab
 const styles = StyleSheet.create({
   pressable: { alignSelf: "flex-start" },
   fullWidth: { alignSelf: "stretch", width: "100%" },
-  base: { minHeight: 50, borderRadius: 14, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  primary: { backgroundColor: "#F97316", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.35)", shadowColor: "#F97316", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.24, shadowRadius: 12, elevation: 5 },
-  hero: { minHeight: 40, borderRadius: 999, paddingHorizontal: 18, backgroundColor: "#111827", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.15)" },
-  secondary: { minHeight: 46, backgroundColor: "#FFF7ED", borderWidth: 1.5, borderColor: "#FDBA74", paddingHorizontal: 16 },
-  outline: { minHeight: 46, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 16 },
-  chip: { minHeight: 36, borderRadius: 999, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 14 },
-  chipActive: { minHeight: 36, borderRadius: 999, backgroundColor: "#F97316", borderWidth: 1, borderColor: "#F97316", paddingHorizontal: 14, shadowColor: "#F97316", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 5, elevation: 2 },
+  base: { minHeight: 46, borderRadius: 12, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  primary: { backgroundColor: "#F26B1D", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
+  hero: { minHeight: 42, borderRadius: 12, paddingHorizontal: 18, backgroundColor: "#263238", borderWidth: 0 },
+  secondary: { minHeight: 44, backgroundColor: "#FFF4EB", borderWidth: 1, borderColor: "#F6D7C4", paddingHorizontal: 16 },
+  outline: { minHeight: 44, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4E7EB", paddingHorizontal: 16 },
+  chip: { minHeight: 34, borderRadius: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4E7EB", paddingHorizontal: 13 },
+  chipActive: { minHeight: 34, borderRadius: 10, backgroundColor: "#FFF0E5", borderWidth: 1, borderColor: "#F26B1D", paddingHorizontal: 13 },
   danger: { minHeight: 48, backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", paddingHorizontal: 16 },
   gradientBase: { backgroundColor: "transparent", shadowColor: "#F97316" },
   compact: { minHeight: 40, paddingHorizontal: 14 },
   content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  label: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", letterSpacing: 0.15 },
+  label: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", letterSpacing: 0 },
   primaryLabel: { color: "#FFFFFF" },
   heroLabel: { color: "#FFFFFF", fontSize: 13 },
   secondaryLabel: { color: "#C2410C", fontSize: 14 },
   outlineLabel: { color: "#374151", fontSize: 14 },
   chipLabel: { color: "#4B5563", fontSize: 12, fontWeight: "600" },
-  chipActiveLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  chipActiveLabel: { color: "#B94B0C", fontSize: 12, fontWeight: "700" },
   dangerLabel: { color: "#DC2626", fontSize: 14 },
   disabled: { opacity: 0.45 },
   disabledVisual: { shadowOpacity: 0, shadowRadius: 0, elevation: 0 },
