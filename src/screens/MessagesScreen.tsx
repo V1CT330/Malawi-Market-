@@ -189,7 +189,7 @@ export function MessagesScreen({ initialProductId, onInitialProductHandled }: {
               value={draft}
               onChangeText={setDraft}
               placeholder="Write a message…"
-              placeholderTextColor="#8A8179"
+              placeholderTextColor="#9CA3AF"
               multiline
               maxLength={4000}
               style={styles.input}
@@ -237,8 +237,8 @@ const styles = StyleSheet.create({
   conversation:{flexDirection:"row",alignItems:"center",gap:12,backgroundColor:"#FFFFFF",borderRadius:12,padding:13,marginTop:9,borderWidth:1,borderColor:"#E8EAED"},
   avatar:{width:44,height:44,borderRadius:22,backgroundColor:"#FFF0E6",alignItems:"center",justifyContent:"center"},
   conversationTitle:{fontSize:14,fontWeight:"800",color:"#262626"},
-  conversationProduct:{fontSize:12,color:"#756D66",marginTop:3},
-  conversationTime:{fontSize:10,color:"#8A8179"},
+  conversationProduct:{fontSize:12,color:"#5F6368",marginTop:3},
+  conversationTime:{fontSize:10,color:"#9CA3AF"},
   empty:{alignItems:"center",padding:30,marginTop:45},
   emptyTitle:{fontSize:17,fontWeight:"800",color:"#292929",marginTop:4},
   threadHeader:{flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:12,paddingVertical:12,borderBottomWidth:1,borderBottomColor:"#E8EAED",backgroundColor:"#FFFFFF"},
@@ -246,14 +246,14 @@ const styles = StyleSheet.create({
   backGlyph:{fontSize:30,lineHeight:34,color:"#292929"},
   sendGlyph:{fontSize:23,lineHeight:26,fontWeight:"800",color:"#FFFFFF"},
   threadTitle:{fontSize:15,fontWeight:"800",color:"#262626"},
-  threadSubtitle:{fontSize:11,color:"#756D66",marginTop:2},
+  threadSubtitle:{fontSize:11,color:"#5F6368",marginTop:2},
   messageList:{padding:14,gap:10,flexGrow:1,justifyContent:"flex-end"},
   bubble:{maxWidth:"84%",paddingHorizontal:13,paddingVertical:10,borderRadius:16},
   mine:{alignSelf:"flex-end",backgroundColor:"#F26522",borderBottomRightRadius:4},
   theirs:{alignSelf:"flex-start",backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E8EAED",borderBottomLeftRadius:4},
   bubbleText:{fontSize:14,lineHeight:20,color:"#292929"},
   mineText:{color:"#FFFFFF"},
-  messageTime:{fontSize:9,color:"#8A8179",marginTop:5,textAlign:"right"},
+  messageTime:{fontSize:9,color:"#9CA3AF",marginTop:5,textAlign:"right"},
   mineTime:{color:"#FFE2D2"},
   composer:{flexDirection:"row",alignItems:"flex-end",gap:8,padding:10,backgroundColor:"#FFFFFF",borderTopWidth:1,borderTopColor:"#EAE2D6"},
   input:{flex:1,maxHeight:110,minHeight:42,borderRadius:12,backgroundColor:"#F7F8FA",paddingHorizontal:14,paddingTop:10,paddingBottom:10,color:"#292929",fontSize:14},
